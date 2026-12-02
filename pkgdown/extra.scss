@@ -1,0 +1,7 @@
+/*-- scss:rules --*/
+
+// The version number in the navbar uses flatly's muted navbar gray, which is
+// 3.3:1 on the primary blue. White is 5.9:1.
+.navbar .nav-text.text-muted {
+  color: #fff !important;
+}
