@@ -1,6 +1,42 @@
 url: https://andrew-farrey.github.io/onepagr/
+
 template:
   bootstrap: 5
+  bootswatch: flatly
+  bslib:
+    primary: "#2766A9"
+    secondary: "#5F805C"
+    # flatly's own link green is 2.4:1 on white; the primary blue is 5.9:1.
+    link-color: "#2766A9"
+    font_scale: 1.0
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    github:
+      icon: fab fa-github
+      href: https://github.com/andrew-farrey/onepagr
+      aria-label: GitHub
+
+authors:
+  footer:
+    roles: [aut, cre]
+
+home:
+  title: "onepagr: Accessible One-Page Reports from Typst Templates"
+  description: >
+    An R package that turns analysis output into polished, accessible
+    one-page (front-and-back) PDF reports. It meets WCAG 2.2 level AA and
+    PDF/UA-1, uses a small set of fixed Typst templates, and lets a project
+    supply its own design tokens and templates.
+  links:
+    - text: "Report a bug"
+      href: https://github.com/andrew-farrey/onepagr/issues
+
+news:
+  one_page: true
 
 reference:
   - title: Render a report
