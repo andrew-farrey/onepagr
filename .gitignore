@@ -7,4 +7,5 @@ docs/superpowers/
 CLAUDE.md
 AGENTS.md
 .claude
+.context/
 docs

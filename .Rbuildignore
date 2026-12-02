@@ -5,6 +5,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^\.claude$
+^\.context$
 ^\.superpowers$
 ^CLAUDE\.md$
 ^AGENTS\.md$
