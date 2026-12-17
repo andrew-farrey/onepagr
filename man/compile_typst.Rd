@@ -41,6 +41,10 @@ derived by scanning the file itself, not a separately-maintained
 manifest.
 }
 \details{
+The PDF is compiled to a temporary file beside \code{output} and moved into
+place only on success, so a failed compile leaves any existing \code{output}
+untouched.
+
 A template can declare a token optional with a \verb{//} comment line,
 \verb{// optional-token: name = default}. When \code{data} lacks that token (or
 it is \code{NULL}, empty, or \code{NA}), the declared default is used instead of

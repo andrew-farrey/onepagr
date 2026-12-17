@@ -26,9 +26,10 @@ theme .typ file, to resolve and copy in as \code{theme.typ}. Default
 \item{theme_path}{Character or \code{NULL}. Explicit theme file path override,
 as in \code{\link[=render_onepager]{render_onepager()}}; when supplied, \code{theme} is ignored.}
 
-\item{overwrite}{Logical. If \code{dest} already holds an exported template,
-\code{FALSE} (the default) stops with an error so hand edits are not lost;
-\code{TRUE} replaces the files.}
+\item{overwrite}{Logical. If \code{dest} already holds any file the export would
+write (a template, \code{theme.typ}, \code{components.typ} or an asset), \code{FALSE}
+(the default) stops with an error so hand edits are not lost; \code{TRUE}
+replaces the files.}
 }
 \value{
 Character, \code{dest}, invisibly.
