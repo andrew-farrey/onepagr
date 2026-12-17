@@ -52,6 +52,10 @@ Character, the `output` path, invisibly.
 
 ## Details
 
+The PDF is compiled to a temporary file beside `output` and moved into
+place only on success, so a failed compile leaves any existing `output`
+untouched.
+
 A template can declare a token optional with a `//` comment line,
 `// optional-token: name = default`. When `data` lacks that token (or it
 is `NULL`, empty, or `NA`), the declared default is used instead of

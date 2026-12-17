@@ -51,7 +51,8 @@ export_template(
 
 - overwrite:
 
-  Logical. If `dest` already holds an exported template, `FALSE` (the
+  Logical. If `dest` already holds any file the export would write (a
+  template, `theme.typ`, `components.typ` or an asset), `FALSE` (the
   default) stops with an error so hand edits are not lost; `TRUE`
   replaces the files.
 

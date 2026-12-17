@@ -74,7 +74,9 @@
 <div class="section level3">
 <h3 id="export-render-and-install-0-2-0">Export, render and install<a class="anchor" aria-label="anchor" href="#export-render-and-install-0-2-0"></a></h3>
 <ul><li>
-<code><a href="../reference/export_template.html">export_template()</a></code> stops if <code>dest</code> already holds an exported template, so hand edits are not lost; use <code>overwrite = TRUE</code> to replace it. It also takes <code>theme_path</code>.</li>
+<code><a href="../reference/export_template.html">export_template()</a></code> stops if <code>dest</code> already holds a file the export would replace (a template, <code>theme.typ</code>, <code>components.typ</code> or an asset), so hand edits are not lost; use <code>overwrite = TRUE</code> to replace them. It also takes <code>theme_path</code>.</li>
+<li>
+<code><a href="../reference/compile_typst.html">compile_typst()</a></code> compiles to a temporary file and moves it over <code>output</code> only on success, so a failed compile no longer deletes or replaces a PDF already at that path.</li>
 <li>
 <code><a href="../reference/render_onepager.html">render_onepager()</a></code> stops on an <code>extra_assets</code> file that would replace <code>theme.typ</code>, <code>components.typ</code> or a template file, or that two assets share a name, and stops on a failed file copy. It replaces its <code>_typst</code> work folder on each render, but only one that onepagr created (it holds a hidden marker file). Any other folder at that path, including an <code><a href="../reference/export_template.html">export_template()</a></code> copy or a work folder left by an earlier version, is left alone and the render stops, so delete an old one once.</li>
 <li>The documentation for <code><a href="../reference/render_onepager.html">render_onepager()</a></code> and <code><a href="../reference/compile_typst.html">compile_typst()</a></code> now says that <code>template_rendered.typ</code>, not <code>template.typ</code>, is the file that compiles.</li>

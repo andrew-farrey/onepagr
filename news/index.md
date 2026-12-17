@@ -99,9 +99,14 @@ render the same as before these fixes (same text, same pixels).
 ### Export, render and install
 
 - [`export_template()`](https://andrew-farrey.github.io/onepagr/reference/export_template.md)
-  stops if `dest` already holds an exported template, so hand edits are
-  not lost; use `overwrite = TRUE` to replace it. It also takes
+  stops if `dest` already holds a file the export would replace (a
+  template, `theme.typ`, `components.typ` or an asset), so hand edits
+  are not lost; use `overwrite = TRUE` to replace them. It also takes
   `theme_path`.
+- [`compile_typst()`](https://andrew-farrey.github.io/onepagr/reference/compile_typst.md)
+  compiles to a temporary file and moves it over `output` only on
+  success, so a failed compile no longer deletes or replaces a PDF
+  already at that path.
 - [`render_onepager()`](https://andrew-farrey.github.io/onepagr/reference/render_onepager.md)
   stops on an `extra_assets` file that would replace `theme.typ`,
   `components.typ` or a template file, or that two assets share a name,
