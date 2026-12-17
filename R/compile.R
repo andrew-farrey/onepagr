@@ -447,26 +447,6 @@ write_rendered_typ <- function(path, data) {
   typ_out
 }
 
-#' Remove a stale output file so a failed compile can't be masked by it
-#'
-#' Internal. Compile success is judged by the output file existing, so an
-#' older PDF at the same path has to be cleared first.
-#'
-#' @param output Character. Path of the PDF about to be written.
-#' @return `NULL`, invisibly. Errors if the file can't be removed.
-#' @noRd
-clear_output_file <- function(output) {
-  unlink(output)
-  if (file.exists(output)) {
-    stop(
-      "Cannot replace the existing output file (is it open in another ",
-      "program?): ", output,
-      call. = FALSE
-    )
-  }
-  invisible(NULL)
-}
-
 #' Compile a .typ file with whisker-substituted data via Quarto/Typst
 #'
 #' Low-level primitive: whisker-renders `path` against `data`, writes the
@@ -533,30 +513,40 @@ compile_typst <- function(path, data, output, font_dir = NULL) {
 
   typ_out <- write_rendered_typ(path, data)
   font_args <- if (!is.null(font_dir)) c("--font-path", shQuote(font_dir))
-  clear_output_file(output)
-  # suppressWarnings() only silences system2()'s own "had status N" warning,
-  # which fires unconditionally on a non-zero exit whenever stdout is
-  # captured as text: redundant here since a non-zero exit is already
-  # surfaced below via the file.exists() check and a stop() carrying the
-  # full captured output, a clearer message than the warning's bare status
-  # code. system2() has no other warning path: a missing executable is a
-  # hard error from system2() itself, not a warning, so this can't mask
-  # that case.
+  pdf <- tempfile(tmpdir = dirname(output), fileext = ".pdf")
+  on.exit(unlink(pdf), add = TRUE)
+
+  # Report compiler diagnostics instead of system2()'s status warning.
   result <- suppressWarnings(system2(
     quarto_bin,
     args = c(
-      "typst", "compile",
-      "--pdf-standard", "ua-1",
-      "--features", "a11y-extras",
+      "typst",
+      "compile",
+      "--pdf-standard",
+      "ua-1",
+      "--features",
+      "a11y-extras",
       font_args,
-      shQuote(typ_out), shQuote(output)
+      shQuote(typ_out),
+      shQuote(pdf)
     ),
-    stdout = TRUE, stderr = TRUE
+    stdout = TRUE,
+    stderr = TRUE
   ))
 
-  if (!file.exists(output)) {
+  if (isTRUE(attr(result, "status") != 0L) || !file.exists(pdf)) {
     stop(
-      "Typst compilation failed:\n", paste(result, collapse = "\n"),
+      "Typst compilation failed:\n",
+      paste(result, collapse = "\n"),
+      call. = FALSE
+    )
+  }
+
+  if (!suppressWarnings(file.rename(pdf, output))) {
+    stop(
+      "Cannot replace the existing output file (is it open in another ",
+      "program?): ",
+      output,
       call. = FALSE
     )
   }

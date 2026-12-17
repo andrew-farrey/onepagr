@@ -31,14 +31,28 @@
 #' list.files(dest)
 #' unlink(dest, recursive = TRUE)
 #' @export
-export_template <- function(template, dest, theme = "default",
-                            theme_path = NULL, overwrite = FALSE) {
+export_template <- function(
+  template,
+  dest,
+  theme = "default",
+  theme_path = NULL,
+  overwrite = FALSE
+) {
   template_path <- resolve_template(template)
   theme_src <- resolve_theme(theme, theme_path)
 
-  if (!overwrite && file.exists(file.path(dest, "template.typ"))) {
+  assets <- system.file("typst", "assets", package = "onepagr")
+  files <- c(
+    list.files(dirname(template_path)),
+    "theme.typ",
+    "components.typ",
+    file.path("assets", list.files(assets, recursive = TRUE))
+  )
+  if (!overwrite && any(file.exists(file.path(dest, files)))) {
     stop(
-      "\"", dest, "\" already contains an exported template. Use ",
+      "\"",
+      dest,
+      "\" already contains a file this export would replace. Use ",
       "overwrite = TRUE to replace it (your edits will be lost).",
       call. = FALSE
     )

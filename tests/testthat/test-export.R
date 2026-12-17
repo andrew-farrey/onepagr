@@ -44,6 +44,16 @@ test_that("export_template refuses to overwrite an exported template", {
   expect_true(any(grepl("MY EDIT", readLines(file.path(dest, "template.typ")), fixed = TRUE)))
 })
 
+test_that("export_template protects an edited theme even without template.typ", {
+  dest <- withr::local_tempdir()
+  theme <- file.path(dest, "theme.typ")
+  writeLines("hand edit", theme)
+
+  expect_error(export_template("cohort_summary", dest), "overwrite = TRUE")
+  expect_identical(readLines(theme), "hand edit")
+  expect_identical(list.files(dest), "theme.typ")
+})
+
 test_that("export_template(overwrite = TRUE) replaces an edited template", {
   dest <- tempfile()
   on.exit(unlink(dest, recursive = TRUE))

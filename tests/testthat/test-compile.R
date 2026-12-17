@@ -337,7 +337,7 @@ test_that("compile_typst fills an omitted optional token from its default", {
   }
 })
 
-test_that("compile_typst does not report success from a stale output file", {
+test_that("compile_typst preserves the previous PDF on failure", {
   skip_if_no_onepagr_typst()
   dir <- tempfile()
   dir.create(dir)
@@ -347,26 +347,45 @@ test_that("compile_typst does not report success from a stale output file", {
   out <- file.path(dir, "out.pdf")
 
   compile_typst(good, list(), out)
-  expect_true(file.exists(out))
+  original <- tools::md5sum(out)
 
   bad <- file.path(dir, "bad.typ")
   writeLines("#unknown-function()", bad)
   expect_error(compile_typst(bad, list(), out), "Typst compilation failed")
-  expect_false(file.exists(out))
+  expect_identical(tools::md5sum(out), original)
 })
 
-test_that("compile_typst errors when it cannot clear the existing output path", {
+test_that("compile_typst rejects partial output on a nonzero exit", {
+  dir <- withr::local_tempdir()
+  typ <- file.path(dir, "test.typ")
+  writeLines("hello", typ)
+  out <- file.path(dir, "out.pdf")
+  testthat::local_mocked_bindings(quarto_bin_or_stop = function() "quarto")
+  testthat::local_mocked_bindings(
+    system2 = function(command, args, ...) {
+      writeLines("partial", gsub("[\"']", "", args[[length(args)]]))
+      structure("compiler error", status = 1L)
+    },
+    .package = "base"
+  )
+
+  expect_error(compile_typst(typ, list(), out), "compiler error")
+  expect_length(list.files(dir, pattern = "[.]pdf$"), 0)
+})
+
+test_that("compile_typst errors when it cannot replace the existing output path", {
   skip_if_no_onepagr_typst()
   dir <- tempfile()
   dir.create(dir)
   on.exit(unlink(dir, recursive = TRUE))
   good <- file.path(dir, "good.typ")
   writeLines(c("#set document(title: [ok])", "hello"), good)
-  # A directory at the output path: unlink() without recursive = TRUE will not
-  # remove it, the same way a locked file survives on Windows.
   out <- file.path(dir, "out.pdf")
   dir.create(out)
-  expect_error(compile_typst(good, list(), out), "Cannot replace the existing output file")
+  expect_error(
+    compile_typst(good, list(), out),
+    "Cannot replace the existing output file"
+  )
 })
 
 test_that("warn_unknown_tokens does not crash on a template with no tokens", {
