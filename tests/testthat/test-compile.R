@@ -70,7 +70,8 @@ test_that("compile_typst produces a PDF end-to-end", {
   # omitting it fails compilation with "PDF/UA-1 error: missing document
   # title".
   writeLines(
-    c("#set document(title: [Test])", "#text[{{{greeting}}}]"), typ_path
+    c("#set document(title: [Test])", "#text[{{{greeting}}}]"),
+    typ_path
   )
   out_pdf <- file.path(tmp_dir, "out.pdf")
   result <- compile_typst(typ_path, list(greeting = "Hello"), out_pdf)
@@ -98,7 +99,8 @@ test_that("compile_typst errors clearly when Quarto isn't found", {
   on.exit(unlink(tmp_dir, recursive = TRUE))
   typ_path <- file.path(tmp_dir, "minimal.typ")
   writeLines(
-    c("#set document(title: [Test])", "#text[{{{greeting}}}]"), typ_path
+    c("#set document(title: [Test])", "#text[{{{greeting}}}]"),
+    typ_path
   )
   out_pdf <- file.path(tmp_dir, "out.pdf")
 
@@ -119,12 +121,15 @@ test_that("compile_typst rejects a font_dir that does not exist", {
   on.exit(unlink(tmp_dir, recursive = TRUE))
   typ_path <- file.path(tmp_dir, "minimal.typ")
   writeLines(
-    c("#set document(title: [Test])", "#text[{{{greeting}}}]"), typ_path
+    c("#set document(title: [Test])", "#text[{{{greeting}}}]"),
+    typ_path
   )
   out_pdf <- file.path(tmp_dir, "out.pdf")
   expect_error(
     compile_typst(
-      typ_path, list(greeting = "Hello"), out_pdf,
+      typ_path,
+      list(greeting = "Hello"),
+      out_pdf,
       font_dir = file.path(tmp_dir, "no_such_dir")
     ),
     "font_dir"
@@ -142,11 +147,15 @@ test_that("compile_typst compiles successfully with a font_dir supplied", {
 
   typ_path <- file.path(tmp_dir, "minimal.typ")
   writeLines(
-    c("#set document(title: [Test])", "#text[{{{greeting}}}]"), typ_path
+    c("#set document(title: [Test])", "#text[{{{greeting}}}]"),
+    typ_path
   )
   out_pdf <- file.path(tmp_dir, "out.pdf")
   result <- compile_typst(
-    typ_path, list(greeting = "Hello"), out_pdf, font_dir = font_dir
+    typ_path,
+    list(greeting = "Hello"),
+    out_pdf,
+    font_dir = font_dir
   )
   expect_true(file.exists(out_pdf))
   expect_identical(result, out_pdf)
@@ -181,7 +190,10 @@ test_that("extract_token_defaults returns an empty list when none are declared",
 test_that("extract_required_tokens leaves out tokens with a declared default", {
   tmp <- tempfile(fileext = ".typ")
   writeLines(
-    c("// optional-token: logo_height = 32", "{{{logo_height}}} {{{doc_title}}}"),
+    c(
+      "// optional-token: logo_height = 32",
+      "{{{logo_height}}} {{{doc_title}}}"
+    ),
     tmp
   )
   on.exit(unlink(tmp))
@@ -206,7 +218,8 @@ test_that("template_tokens lists required tokens first, then defaults", {
   expect_identical(out$required, c(TRUE, FALSE, FALSE, FALSE))
   expect_identical(out$needed_by, c(NA, "heading_x", NA, NA))
   expect_identical(
-    out$default, c(NA, NA, "Results (N = {{{n_total}}})", "")
+    out$default,
+    c(NA, NA, "Results (N = {{{n_total}}})", "")
   )
 })
 
@@ -266,7 +279,8 @@ test_that("warn_unknown_tokens stays silent for known and shared names", {
   # shared across templates must not warn.
   expect_no_warning(
     warn_unknown_tokens(
-      tmp, list(doc_title = "x", heading_glance = "y", n_decedents = "1")
+      tmp,
+      list(doc_title = "x", heading_glance = "y", n_decedents = "1")
     )
   )
   expect_no_warning(warn_unknown_tokens(tmp, list(doc_title = "x")))
@@ -303,7 +317,10 @@ test_that("fill_token_defaults renders a default against the data", {
   expect_identical(out$heading_y, "Mine")
   # A supplied value that refers to a token is resolved too, so literal
   # {{{token}}} markup never reaches the PDF.
-  out <- fill_token_defaults(tmp, list(n_total = "12", heading_x = "{{{n_total}}}"))
+  out <- fill_token_defaults(
+    tmp,
+    list(n_total = "12", heading_x = "{{{n_total}}}")
+  )
   expect_identical(out$heading_x, "12")
 })
 
@@ -419,7 +436,10 @@ test_that("a token referenced inside a supplied value is required", {
     "n_total"
   )
   expect_true(
-    validate_template_data(tmp, list(heading = "N = {{{n_total}}}", n_total = "5"))
+    validate_template_data(
+      tmp,
+      list(heading = "N = {{{n_total}}}", n_total = "5")
+    )
   )
 })
 
@@ -429,8 +449,14 @@ test_that("a blank required value warns unless the template allows it", {
   allowed <- tempfile(fileext = ".typ")
   writeLines(c("// allow-empty: greeting", "#text[{{{greeting}}}]"), allowed)
   on.exit(unlink(c(tmp, allowed)))
-  expect_warning(validate_template_data(tmp, list(greeting = "")), "Blank value")
-  expect_warning(validate_template_data(tmp, list(greeting = "   ")), "greeting")
+  expect_warning(
+    validate_template_data(tmp, list(greeting = "")),
+    "Blank value"
+  )
+  expect_warning(
+    validate_template_data(tmp, list(greeting = "   ")),
+    "greeting"
+  )
   expect_no_warning(validate_template_data(allowed, list(greeting = "")))
 })
 
@@ -444,7 +470,8 @@ test_that("the alert templates accept a blank text for a switched-off section", 
   )
   for (t in c("overdose_spike_alert", "syndromic_alert")) {
     data <- utils::modifyList(
-      example_data(t), list(show_resources = "false", resources_text = "")
+      example_data(t),
+      list(show_resources = "false", resources_text = "")
     )
     expect_no_warning(validate_template_data(resolve_template(t), data))
   }
@@ -461,7 +488,8 @@ test_that("fill_token_defaults resolves token references in a supplied value", {
   )
   on.exit(unlink(tmp))
   out <- fill_token_defaults(
-    tmp, list(n_total = "12", heading_x = "N is {{{n_total}}}")
+    tmp,
+    list(n_total = "12", heading_x = "N is {{{n_total}}}")
   )
   expect_identical(out$heading_x, "N is 12")
 })
@@ -496,7 +524,8 @@ test_that("non-ASCII template text survives rendering byte for byte", {
     raw[raw != as.raw(13)]
   }
   expect_identical(
-    bytes(out), charToRaw(enc2utf8(paste0("#text[", sign, " ok]\n")))
+    bytes(out),
+    charToRaw(enc2utf8(paste0("#text[", sign, " ok]\n")))
   )
 })
 
@@ -511,6 +540,7 @@ test_that("a value for another template's token does not demand its references",
   )
   # Still checked when the value is for one of this template's own tokens.
   expect_error(
-    validate_template_data(tmp, list(a = "N = {{{not_here}}}")), "not_here"
+    validate_template_data(tmp, list(a = "N = {{{not_here}}}")),
+    "not_here"
   )
 })

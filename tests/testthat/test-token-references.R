@@ -31,7 +31,8 @@ test_that("defaults that refer to each other in a loop are an error", {
 test_that("a chain of references is followed to the end", {
   path <- write_typ("#text[{{{note}}}]")
   filled <- fill_token_defaults(
-    path, list(note = "A {{{b}}}", b = "B {{{c}}}", c = "C")
+    path,
+    list(note = "A {{{b}}}", b = "B {{{c}}}", c = "C")
   )
   expect_identical(filled$note, "A B C")
   expect_identical(filled$b, "B C")
@@ -47,12 +48,18 @@ test_that("values that refer to each other in a loop are an error", {
 
 test_that("only triple-brace references are substituted inside a value", {
   path <- write_typ("#text[{{{note}}}]")
-  filled <- fill_token_defaults(path, list(
-    note = "{{{b}}} and {{c}} and {{#flag}}hidden{{/flag}}",
-    b = "B", c = "<a&b>", flag = "yes"
-  ))
+  filled <- fill_token_defaults(
+    path,
+    list(
+      note = "{{{b}}} and {{c}} and {{#flag}}hidden{{/flag}}",
+      b = "B",
+      c = "<a&b>",
+      flag = "yes"
+    )
+  )
   expect_identical(
-    filled$note, "B and {{c}} and {{#flag}}hidden{{/flag}}"
+    filled$note,
+    "B and {{c}} and {{#flag}}hidden{{/flag}}"
   )
 })
 
@@ -66,12 +73,14 @@ test_that("warn_unknown_tokens stays silent for a name a value refers to", {
   path <- write_typ("#text[{{{note}}}]")
   expect_no_warning(
     warn_unknown_tokens(
-      path, list(note = "Area: {{{area_name}}}", area_name = "North")
+      path,
+      list(note = "Area: {{{area_name}}}", area_name = "North")
     )
   )
   expect_no_warning(
     warn_unknown_tokens(
-      path, list(note = "A {{{b}}}", b = "B {{{c}}}", c = "C")
+      path,
+      list(note = "A {{{b}}}", b = "B {{{c}}}", c = "C")
     )
   )
 })
@@ -88,7 +97,9 @@ test_that("a bracket that arrives through a reference is caught in R", {
   path <- write_typ(c("#set document(title: [T])", "#text[{{{note}}}]"))
   expect_error(
     compile_typst(
-      path, list(note = "x {{{b}}}", b = "oops ]"), tempfile(fileext = ".pdf")
+      path,
+      list(note = "x {{{b}}}", b = "oops ]"),
+      tempfile(fileext = ".pdf")
     ),
     "unbalanced"
   )
@@ -98,7 +109,8 @@ test_that("a missing token at the end of a chain of references is an error", {
   path <- write_typ("#text[{{{note}}}]")
   data <- list(note = "A {{{b}}}", b = "B {{{c}}}")
   expect_error(
-    validate_template_data(path, data), "required token\\(s\\) for .*: c$"
+    validate_template_data(path, data),
+    "required token\\(s\\) for .*: c$"
   )
   data$c <- "C"
   expect_no_error(validate_template_data(path, data))
@@ -141,6 +153,7 @@ test_that("a bracket in a default that is used is caught in R", {
     "#text[{{{heading}}}]"
   ))
   expect_error(
-    compile_typst(path, list(), tempfile(fileext = ".pdf")), "unbalanced"
+    compile_typst(path, list(), tempfile(fileext = ".pdf")),
+    "unbalanced"
   )
 })

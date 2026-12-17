@@ -49,8 +49,11 @@ test_that("list_templates returns the built-in template names", {
   expect_setequal(
     list_templates(),
     c(
-      "cohort_summary", "trend_snapshot",
-      "overdose_spike_alert", "syndromic_alert", "county_choropleth"
+      "cohort_summary",
+      "trend_snapshot",
+      "overdose_spike_alert",
+      "syndromic_alert",
+      "county_choropleth"
     )
   )
 })
@@ -62,7 +65,9 @@ test_that("check_theme passes both built-in themes against their own schema", {
     expect_true(
       result$ok,
       info = paste(
-        "theme", built_in, "failed:",
+        "theme",
+        built_in,
+        "failed:",
         paste(capture.output(str(result)), collapse = "\n")
       )
     )
@@ -91,14 +96,17 @@ test_that("check_theme reports every missing key for an empty theme", {
 test_that("check_theme reports wrong-type values instead of erroring", {
   skip_if_no_typst_eval()
   tmp <- tempfile(fileext = ".typ")
-  writeLines(c(
-    "#let theme = (",
-    "  brand-blue: \"not-a-color\",",
-    "  body-font: 12pt,",
-    "  radius-card: 4pt,",
-    ")",
-    "#let theme-grad = (card-bg-grad: gradient.linear(red, blue))"
-  ), tmp)
+  writeLines(
+    c(
+      "#let theme = (",
+      "  brand-blue: \"not-a-color\",",
+      "  body-font: 12pt,",
+      "  radius-card: 4pt,",
+      ")",
+      "#let theme-grad = (card-bg-grad: gradient.linear(red, blue))"
+    ),
+    tmp
+  )
   on.exit(unlink(tmp))
 
   result <- suppressMessages(check_theme(theme_path = tmp))
@@ -158,12 +166,15 @@ test_that("check_theme reports theme-grad and radius-card sub-key problems", {
   # instead of a gradient), a radius-card sub-key present with the wrong
   # type (top-right, a color instead of a length), and a radius-card
   # sub-key missing entirely (bottom-right).
-  writeLines(c(
-    "#let theme = (",
-    "  radius-card: (top-right: rgb(\"#000000\")),",
-    ")",
-    "#let theme-grad = (card-bg-grad: \"not-a-gradient\")"
-  ), tmp)
+  writeLines(
+    c(
+      "#let theme = (",
+      "  radius-card: (top-right: rgb(\"#000000\")),",
+      ")",
+      "#let theme-grad = (card-bg-grad: \"not-a-gradient\")"
+    ),
+    tmp
+  )
   on.exit(unlink(tmp))
 
   result <- suppressMessages(check_theme(theme_path = tmp))
@@ -185,7 +196,8 @@ test_that("check_theme accepts a font fallback list for body-font", {
   lines <- readLines(resolve_theme("default"), warn = FALSE)
   lines <- sub(
     "body-font: \"Liberation Sans\",",
-    "body-font: (\"Calibri\", \"Carlito\", \"Liberation Sans\"),", lines,
+    "body-font: (\"Calibri\", \"Carlito\", \"Liberation Sans\"),",
+    lines,
     fixed = TRUE
   )
   expect_true(any(grepl("Carlito", lines, fixed = TRUE)))
@@ -204,7 +216,8 @@ test_that("check_theme flags an extra key as unknown without failing ok", {
   lines <- readLines(default_path, warn = FALSE)
   lines <- sub(
     "^#let theme = \\(",
-    "#let theme = (my-custom-extra-key: rgb(\"#123456\"),", lines
+    "#let theme = (my-custom-extra-key: rgb(\"#123456\"),",
+    lines
   )
   tmp <- tempfile(fileext = ".typ")
   writeLines(lines, tmp)
@@ -234,9 +247,17 @@ test_that("legible-ramp keeps every SVI label at 4.5:1 or better for each theme"
     )
     out <- system2(
       quarto_bin,
-      c("typst", "eval", shQuote(expr), "--format", "json",
-        "--root", shQuote(dir)),
-      stdout = TRUE, stderr = TRUE
+      c(
+        "typst",
+        "eval",
+        shQuote(expr),
+        "--format",
+        "json",
+        "--root",
+        shQuote(dir)
+      ),
+      stdout = TRUE,
+      stderr = TRUE
     )
     ratios <- jsonlite::fromJSON(paste(out, collapse = ""))
     expect_length(ratios, 4)
@@ -272,14 +293,21 @@ test_that("check_theme accepts an integer scale factor", {
   expect_identical(nrow(result$type_mismatches), 0L)
 })
 
-default_theme_lines <- function() readLines(resolve_theme("default"), warn = FALSE)
+default_theme_lines <- function() {
+  readLines(resolve_theme("default"), warn = FALSE)
+}
 
 test_that("a theme that inlines the gradient colors still passes check_theme", {
   skip_if_no_typst_eval()
   src <- default_theme_lines()
   src <- src[!grepl("^[[:space:]]*brand-sky:", src)]
   src <- sub("theme.brand-sky,", 'rgb("#9EC5FE"),', src, fixed = TRUE)
-  src <- sub("theme.brand-sky.darken", 'rgb("#9EC5FE").darken', src, fixed = TRUE)
+  src <- sub(
+    "theme.brand-sky.darken",
+    'rgb("#9EC5FE").darken',
+    src,
+    fixed = TRUE
+  )
   path <- tempfile(fileext = ".typ")
   writeLines(src, path)
   on.exit(unlink(path))
@@ -291,7 +319,8 @@ test_that("check_theme reports a misspelled theme-grad key as unknown", {
   src <- sub(
     "brand-sky-grad:",
     "brand-sky-grd: gradient.linear(red, blue), brand-sky-grad:",
-    default_theme_lines(), fixed = TRUE
+    default_theme_lines(),
+    fixed = TRUE
   )
   path <- tempfile(fileext = ".typ")
   writeLines(src, path)
@@ -308,7 +337,10 @@ test_that("the shipped themes define exactly the keys onepagr knows", {
     expect_length(result$unknown, 0)
     expect_length(result$unknown_grad, 0)
     expect_true(
-      any(grepl("^[[:space:]]*callout-text:", readLines(resolve_theme(built_in)))),
+      any(grepl(
+        "^[[:space:]]*callout-text:",
+        readLines(resolve_theme(built_in))
+      )),
       info = built_in
     )
   }
@@ -317,8 +349,10 @@ test_that("the shipped themes define exactly the keys onepagr knows", {
 test_that("an optional theme key of the wrong type is reported", {
   skip_if_no_typst_eval()
   src <- sub(
-    "callout-text:", "callout-text: 12pt, unused-callout-text:",
-    default_theme_lines(), fixed = TRUE
+    "callout-text:",
+    "callout-text: 12pt, unused-callout-text:",
+    default_theme_lines(),
+    fixed = TRUE
   )
   path <- tempfile(fileext = ".typ")
   writeLines(src, path)
@@ -335,9 +369,14 @@ test_that("a theme without callout-text still renders a callout", {
   path <- tempfile(fileext = ".typ")
   writeLines(src, path)
   out <- tempfile(fileext = ".pdf")
-  on.exit(unlink(c(path, out, sub(".pdf", "_typst", out, fixed = TRUE)), recursive = TRUE))
+  on.exit(unlink(
+    c(path, out, sub(".pdf", "_typst", out, fixed = TRUE)),
+    recursive = TRUE
+  ))
   render_onepager(
-    example_data("cohort_summary"), "cohort_summary", theme_path = path,
+    example_data("cohort_summary"),
+    "cohort_summary",
+    theme_path = path,
     output = out
   )
   expect_true(file.exists(out))

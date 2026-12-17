@@ -59,10 +59,13 @@ test_that("every built-in template renders under every built-in theme", {
 
   for (i in seq_len(nrow(combos))) {
     out_pdf <- file.path(
-      out_dir, sprintf("%s_%s.pdf", combos$template[i], combos$theme[i])
+      out_dir,
+      sprintf("%s_%s.pdf", combos$template[i], combos$theme[i])
     )
     assets <- extra_assets_for[[combos$template[i]]]
-    if (is.null(assets)) assets <- character(0)
+    if (is.null(assets)) {
+      assets <- character(0)
+    }
     render_onepager(
       fixture_for[[combos$template[i]]],
       template = combos$template[i],
@@ -121,7 +124,8 @@ test_that("logos are actually swappable, not just token-shaped", {
   expect_true(file.exists(file.path(work_dir, "custom_logo_test.png")))
 
   resolved_typ <- readLines(
-    file.path(work_dir, "template_rendered.typ"), warn = FALSE
+    file.path(work_dir, "template_rendered.typ"),
+    warn = FALSE
   )
   expect_true(any(grepl("custom_logo_test.png", resolved_typ, fixed = TRUE)))
   expect_true(any(
@@ -215,8 +219,12 @@ test_that("an invalid show_partner_a value fails loudly, not silently", {
 })
 
 partner_and_texture_tokens <- c(
-  "show_partner_a", "logo_partner_a_path", "logo_partner_a_alt",
-  "show_partner_b", "logo_partner_b_path", "logo_partner_b_alt",
+  "show_partner_a",
+  "logo_partner_a_path",
+  "logo_partner_a_alt",
+  "show_partner_b",
+  "logo_partner_b_path",
+  "logo_partner_b_alt",
   "header_texture_path"
 )
 
@@ -240,7 +248,10 @@ test_that("a single-logo data list needs only the primary logo tokens", {
   expect_setequal(names(fixtures), list_templates())
   for (t in names(fixtures)) {
     expect_false(
-      any(partner_and_texture_tokens %in% extract_required_tokens(resolve_template(t))),
+      any(
+        partner_and_texture_tokens %in%
+          extract_required_tokens(resolve_template(t))
+      ),
       info = t
     )
     expect_true(
@@ -261,7 +272,10 @@ test_that("every template renders from a single-logo data list", {
     out_pdf <- file.path(out_dir, paste0(t, ".pdf"))
     render_onepager(
       fixtures[[t]],
-      template = t, theme = "default", output = out_pdf, keep_typst = FALSE,
+      template = t,
+      theme = "default",
+      output = out_pdf,
+      keep_typst = FALSE,
       extra_assets = if (t == "county_choropleth") maps else character(0)
     )
     expect_gt(file.info(out_pdf)$size, 5000)
@@ -276,8 +290,11 @@ test_that("a shown partner without a path or alt text fails loudly", {
   data$show_partner_a <- "true"
   expect_error(
     render_onepager(
-      data, template = "cohort_summary", theme = "default",
-      output = out_pdf, keep_typst = FALSE
+      data,
+      template = "cohort_summary",
+      theme = "default",
+      output = out_pdf,
+      keep_typst = FALSE
     ),
     "logo_partner_a_path or logo_partner_a_alt is empty"
   )
@@ -287,8 +304,11 @@ test_that("a shown partner without a path or alt text fails loudly", {
   data$logo_partner_b_path <- "assets/partner-org-b-white.png"
   expect_error(
     render_onepager(
-      data, template = "cohort_summary", theme = "default",
-      output = out_pdf, keep_typst = FALSE
+      data,
+      template = "cohort_summary",
+      theme = "default",
+      output = out_pdf,
+      keep_typst = FALSE
     ),
     "logo_partner_b_path or logo_partner_b_alt is empty"
   )
@@ -301,7 +321,8 @@ scaled_render <- function(template, extra = list(), theme = "default") {
   source("fixtures/sample_data_county_choropleth.R", local = TRUE)
   data <- switch(
     template,
-    cohort_summary = sample_data, trend_snapshot = sample_data,
+    cohort_summary = sample_data,
+    trend_snapshot = sample_data,
     overdose_spike_alert = sample_data_overdose_spike_alert,
     syndromic_alert = sample_data_syndromic_alert,
     county_choropleth = sample_data_county_choropleth
@@ -309,7 +330,9 @@ scaled_render <- function(template, extra = list(), theme = "default") {
   maps <- example_maps()
   out <- tempfile(fileext = ".pdf")
   render_onepager(
-    utils::modifyList(data, extra), template = template, theme = theme,
+    utils::modifyList(data, extra),
+    template = template,
+    theme = theme,
     output = out,
     keep_typst = FALSE,
     extra_assets = if (template == "county_choropleth") maps else character(0)
@@ -329,10 +352,15 @@ test_that("the fixed-page templates render at exactly 2 pages under every theme"
   skip_if_no_onepagr_typst()
   skip_if_not(requireNamespace("pdftools", quietly = TRUE))
   for (theme in list_themes()) {
-    for (template in c("cohort_summary", "trend_snapshot", "county_choropleth")) {
+    for (template in c(
+      "cohort_summary",
+      "trend_snapshot",
+      "county_choropleth"
+    )) {
       pdf <- scaled_render(template, theme = theme)
       expect_equal(
-        pdftools::pdf_info(pdf)$pages, 2,
+        pdftools::pdf_info(pdf)$pages,
+        2,
         info = paste(theme, template)
       )
     }
@@ -350,7 +378,11 @@ test_that("every text token rewords its text, in every template", {
   )
   for (template in list_templates()) {
     all_tokens <- template_tokens(template)
-    tokens <- grep(visible, all_tokens$token[!all_tokens$required], value = TRUE)
+    tokens <- grep(
+      visible,
+      all_tokens$token[!all_tokens$required],
+      value = TRUE
+    )
     expect_gt(length(tokens), 0)
     # cohort_summary's heading_key_findings, and only that one token, is
     # justified with extra letter-spacing instead of word-spacing on the
@@ -370,11 +402,14 @@ test_that("every text token rewords its text, in every template", {
       extra <- c(extra, list(show_cluster = "true", cluster_text = "Cluster"))
     }
     text <- normalize_space(paste(
-      pdftools::pdf_text(scaled_render(template, extra)), collapse = " "
+      pdftools::pdf_text(scaled_render(template, extra)),
+      collapse = " "
     ))
     for (tok in tokens) {
       expect_match(
-        text, normalize_space(marker(tok)), fixed = TRUE,
+        text,
+        normalize_space(marker(tok)),
+        fixed = TRUE,
         info = paste(template, tok)
       )
     }
@@ -404,7 +439,10 @@ test_that("scaling down keeps the fixed templates at 2 pages", {
   skip_if_no_onepagr_typst()
   skip_if_not(requireNamespace("pdftools", quietly = TRUE))
   for (template in c("cohort_summary", "trend_snapshot", "county_choropleth")) {
-    pdf <- scaled_render(template, list(font_scale = "0.9", space_scale = "0.9"))
+    pdf <- scaled_render(
+      template,
+      list(font_scale = "0.9", space_scale = "0.9")
+    )
     expect_equal(pdftools::pdf_info(pdf)$pages, 2, info = template)
   }
 })

@@ -8,8 +8,10 @@ test_that("syndromic_alert renders end-to-end", {
   source("fixtures/sample_data_syndromic_alert.R", local = TRUE)
   render_onepager(
     sample_data_syndromic_alert,
-    template = "syndromic_alert", theme = "default",
-    output = out_pdf, keep_typst = FALSE
+    template = "syndromic_alert",
+    theme = "default",
+    output = out_pdf,
+    keep_typst = FALSE
   )
 
   expect_true(file.exists(out_pdf))
@@ -31,8 +33,11 @@ test_that("syndromic_alert respects show_cluster = true", {
     "p = 0.01, radius 8.2 km, centered on Sample General Hospital."
   )
   render_onepager(
-    data, template = "syndromic_alert", theme = "uk",
-    output = out_pdf, keep_typst = FALSE
+    data,
+    template = "syndromic_alert",
+    theme = "uk",
+    output = out_pdf,
+    keep_typst = FALSE
   )
 
   expect_true(file.exists(out_pdf))

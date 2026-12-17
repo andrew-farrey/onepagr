@@ -11,8 +11,11 @@ copy_or_stop <- function(from, to, ...) {
   ok <- suppressWarnings(file.copy(from, to, ...))
   if (!all(ok)) {
     stop(
-      "Could not copy ", toString(basename(from)[!ok]),
-      " into ", to, ". Check that the folder is writable and the disk is ",
+      "Could not copy ",
+      toString(basename(from)[!ok]),
+      " into ",
+      to,
+      ". Check that the folder is writable and the disk is ",
       "not full.",
       call. = FALSE
     )
@@ -33,7 +36,8 @@ copy_or_stop <- function(from, to, ...) {
 #' @noRd
 stage_template_files <- function(template_path, theme_src, dest) {
   copy_or_stop(
-    list.files(dirname(template_path), full.names = TRUE), dest,
+    list.files(dirname(template_path), full.names = TRUE),
+    dest,
     overwrite = TRUE
   )
   # The template's own #import line reads a literal "theme.typ": copying the
@@ -68,17 +72,23 @@ check_extra_assets <- function(extra_assets, template_path) {
   missing <- extra_assets[!file.exists(extra_assets)]
   if (length(missing) > 0) {
     stop(
-      "extra_assets file(s) not found: ", toString(missing),
+      "extra_assets file(s) not found: ",
+      toString(missing),
       call. = FALSE
     )
   }
   file_names <- basename(extra_assets)
-  reserved <- c("theme.typ", "components.typ", list.files(dirname(template_path)))
+  reserved <- c(
+    "theme.typ",
+    "components.typ",
+    list.files(dirname(template_path))
+  )
   clash <- unique(intersect(file_names, reserved))
   if (length(clash) > 0) {
     stop(
       "extra_assets file name(s) would replace a package file: ",
-      toString(clash), ". Rename the file(s).",
+      toString(clash),
+      ". Rename the file(s).",
       call. = FALSE
     )
   }
@@ -86,7 +96,8 @@ check_extra_assets <- function(extra_assets, template_path) {
   if (length(duplicated_names) > 0) {
     stop(
       "Two or more extra_assets share the file name ",
-      toString(duplicated_names), ". Rename one of them.",
+      toString(duplicated_names),
+      ". Rename one of them.",
       call. = FALSE
     )
   }
@@ -112,7 +123,9 @@ fresh_work_dir <- function(output) {
     ours <- dir.exists(work_dir) && file.exists(file.path(work_dir, marker))
     if (!ours) {
       stop(
-        "\"", work_dir, "\" already exists and is not an onepagr work ",
+        "\"",
+        work_dir,
+        "\" already exists and is not an onepagr work ",
         "folder, so it was left alone. Remove it or choose another output ",
         "path.",
         call. = FALSE

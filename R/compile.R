@@ -131,7 +131,8 @@ template_tokens <- function(template) {
 #' }
 #' @export
 template_data <- function(
-  template, tokens = c("both", "required", "optional")
+  template,
+  tokens = c("both", "required", "optional")
 ) {
   tokens <- match.arg(tokens)
   info <- template_tokens(template)
@@ -141,7 +142,8 @@ template_data <- function(
   example_names <- info$token[is.na(info$default)]
   optional_names <- info$token[!is.na(info$default)]
   optional_defaults <- stats::setNames(
-    as.list(info$default[!is.na(info$default)]), optional_names
+    as.list(info$default[!is.na(info$default)]),
+    optional_names
   )
 
   want_required <- tokens %in% c("both", "required")
@@ -153,8 +155,11 @@ template_data <- function(
     missing <- setdiff(example_names, names(example))
     if (length(missing) > 0) {
       stop(
-        "example_data(\"", template, "\") is missing a value for: ",
-        toString(missing), ". This is a package bug --",
+        "example_data(\"",
+        template,
+        "\") is missing a value for: ",
+        toString(missing),
+        ". This is a package bug --",
         " please report it.",
         call. = FALSE
       )
@@ -197,7 +202,8 @@ warn_unknown_tokens <- function(path, data) {
   # or through another value, is used, so it is not an ignored name.
   own <- c(own, tokens_reachable(data, own))
   builtin <- unlist(lapply(
-    list_templates(), function(t) template_tokens(t)$token
+    list_templates(),
+    function(t) template_tokens(t)$token
   ))
   names_in <- setdiff(names(data), c("", NA))
   unknown <- setdiff(names_in, c(own, builtin))
@@ -216,12 +222,19 @@ warn_unknown_tokens <- function(path, data) {
       ""
     }
   }
-  lines <- vapply(unknown, function(name) {
-    paste0(
-      "\"", name, "\" was ignored: it is not a token of this template ",
-      "(see template_tokens()).", hint(name)
-    )
-  }, character(1))
+  lines <- vapply(
+    unknown,
+    function(name) {
+      paste0(
+        "\"",
+        name,
+        "\" was ignored: it is not a token of this template ",
+        "(see template_tokens()).",
+        hint(name)
+      )
+    },
+    character(1)
+  )
   warning(paste(lines, collapse = "\n"), call. = FALSE)
   invisible(unknown)
 }
@@ -260,18 +273,25 @@ extract_token_defaults <- function(path) {
 fill_token_defaults <- function(path, data) {
   defaults <- extract_token_defaults(path)
   pending <- names(defaults)[vapply(
-    names(defaults), function(tok) value_missing(data, tok), logical(1)
+    names(defaults),
+    function(tok) value_missing(data, tok),
+    logical(1)
   )]
   # A default may refer to another default, declared above or below it, so each
   # is filled once every default it refers to has been. A loop never finishes.
   while (length(pending) > 0) {
-    ready <- pending[vapply(pending, function(tok) {
-      !any(unlist(tokens_in(defaults[[tok]], path)) %in% pending)
-    }, logical(1))]
+    ready <- pending[vapply(
+      pending,
+      function(tok) {
+        !any(unlist(tokens_in(defaults[[tok]], path)) %in% pending)
+      },
+      logical(1)
+    )]
     if (length(ready) == 0) {
       stop(
         "The defaults of these optional tokens refer to each other in a loop: ",
-        toString(pending), ".",
+        toString(pending),
+        ".",
         call. = FALSE
       )
     }
@@ -306,16 +326,23 @@ resolve_token_refs <- function(value, data) {
     return(value)
   }
   names_in <- sub(token_pattern, "\\1", hits, perl = TRUE)
-  replacement <- vapply(names_in, function(name) {
-    v <- data[[name]]
-    if (length(v) == 0L || is.na(v[1])) "" else as.character(v[1])
-  }, character(1), USE.NAMES = FALSE)
+  replacement <- vapply(
+    names_in,
+    function(name) {
+      v <- data[[name]]
+      if (length(v) == 0L || is.na(v[1])) "" else as.character(v[1])
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
   regmatches(value, found) <- list(replacement)
   value
 }
 
 refers_to_token <- function(value) {
-  is.character(value) && length(value) == 1L && !is.na(value) &&
+  is.character(value) &&
+    length(value) == 1L &&
+    !is.na(value) &&
     grepl(token_pattern, value, perl = TRUE)
 }
 
@@ -342,7 +369,8 @@ resolve_value_references <- function(data) {
   }
   stop(
     "These values refer to each other in a loop: ",
-    toString(referring), ".",
+    toString(referring),
+    ".",
     call. = FALSE
   )
 }
@@ -416,7 +444,12 @@ write_rendered_typ <- function(path, data) {
   # is text to Typst. A value with a newline in it would end the comment and
   # leave the rest of the line as live markup, so a token in comment text is
   # rewritten as <token> before whisker runs.
-  lines <- vapply(lines, neutralize_comment_tokens, character(1), USE.NAMES = FALSE)
+  lines <- vapply(
+    lines,
+    neutralize_comment_tokens,
+    character(1),
+    USE.NAMES = FALSE
+  )
   occ <- spec$occurrences
   # A token inside a "string literal" gets its own escaped copy of the value,
   # chosen per occurrence: the same token can also sit in the body, where its

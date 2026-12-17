@@ -23,7 +23,9 @@ resolve_theme <- function(theme = "default", theme_path = NULL) {
   }
 
   registry_path <- system.file(
-    "typst", "themes", paste0(theme, ".typ"),
+    "typst",
+    "themes",
+    paste0(theme, ".typ"),
     package = "onepagr"
   )
   if (nzchar(registry_path)) {
@@ -32,7 +34,9 @@ resolve_theme <- function(theme = "default", theme_path = NULL) {
 
   if (!file.exists(theme)) {
     stop(
-      "theme \"", theme, "\" is not a built-in theme and no file exists ",
+      "theme \"",
+      theme,
+      "\" is not a built-in theme and no file exists ",
       "at that path. Built-in themes: ",
       toString(list_themes()),
       call. = FALSE
@@ -62,13 +66,19 @@ list_themes <- function() {
 #' @export
 resolve_template <- function(template) {
   path <- system.file(
-    "typst", "templates", template, "template.typ",
+    "typst",
+    "templates",
+    template,
+    "template.typ",
     package = "onepagr"
   )
   if (!nzchar(path)) {
     stop(
-      "template \"", template, "\" is not a built-in template. ",
-      "Built-in templates: ", toString(list_templates()),
+      "template \"",
+      template,
+      "\" is not a built-in template. ",
+      "Built-in templates: ",
+      toString(list_templates()),
       call. = FALSE
     )
   }
@@ -107,24 +117,40 @@ list_templates <- function() {
 onepagr_theme_schema <- function() {
   list(
     theme = c(
-      "brand-blue" = "color", "brand-midnight" = "color",
-      "map-border-color" = "color", "brand-accent" = "color",
+      "brand-blue" = "color",
+      "brand-midnight" = "color",
+      "map-border-color" = "color",
+      "brand-accent" = "color",
       "brand-accent-text" = "color",
       "lessons-text" = "color",
-      "disclaimer-border" = "color", "disclaimer-text" = "color",
-      "border-color" = "color", "box-border" = "color",
-      "text-secondary" = "color", "text-muted" = "color",
-      "severity-warning" = "color", "severity-warning-bg" = "color",
-      "severity-warning-text" = "color", "severity-critical" = "color",
-      "severity-critical-bg" = "color", "severity-critical-text" = "color",
-      "body-font" = "str|array", "body-size" = "length",
-      "min-font-size" = "length", "font-scale" = "float|int",
+      "disclaimer-border" = "color",
+      "disclaimer-text" = "color",
+      "border-color" = "color",
+      "box-border" = "color",
+      "text-secondary" = "color",
+      "text-muted" = "color",
+      "severity-warning" = "color",
+      "severity-warning-bg" = "color",
+      "severity-warning-text" = "color",
+      "severity-critical" = "color",
+      "severity-critical-bg" = "color",
+      "severity-critical-text" = "color",
+      "body-font" = "str|array",
+      "body-size" = "length",
+      "min-font-size" = "length",
+      "font-scale" = "float|int",
       "space-scale" = "float|int",
-      "space-xs" = "length", "space-sm" = "length", "space-md" = "length",
-      "space-lg" = "length", "stroke-hairline" = "length",
-      "stroke-border" = "length", "stroke-accent" = "length",
-      "stroke-accent-left" = "length", "stroke-fill" = "length",
-      "radius-card" = "dictionary", "content-pad-x" = "length"
+      "space-xs" = "length",
+      "space-sm" = "length",
+      "space-md" = "length",
+      "space-lg" = "length",
+      "stroke-hairline" = "length",
+      "stroke-border" = "length",
+      "stroke-accent" = "length",
+      "stroke-accent-left" = "length",
+      "stroke-fill" = "length",
+      "radius-card" = "dictionary",
+      "content-pad-x" = "length"
     ),
     # Keys that a theme may define but that no component or template reads
     # directly: the shipped themes use the five background colors only to
@@ -133,14 +159,20 @@ onepagr_theme_schema <- function() {
     # a fallback, so a theme without it still renders. Checked for type when
     # present, never reported as missing or unknown.
     optional_theme = c(
-      "brand-sky" = "color", "card-bg" = "color", "callout-bg" = "color",
-      "lessons-bg" = "color", "disclaimer-bg" = "color",
+      "brand-sky" = "color",
+      "card-bg" = "color",
+      "callout-bg" = "color",
+      "lessons-bg" = "color",
+      "disclaimer-bg" = "color",
       "callout-text" = "color"
     ),
     theme_grad = c(
-      "card-bg-grad" = "gradient", "callout-bg-grad" = "gradient",
-      "lessons-bg-grad" = "gradient", "disclaimer-bg-grad" = "gradient",
-      "brand-blue-grad" = "gradient", "brand-sky-grad" = "gradient"
+      "card-bg-grad" = "gradient",
+      "callout-bg-grad" = "gradient",
+      "lessons-bg-grad" = "gradient",
+      "disclaimer-bg-grad" = "gradient",
+      "brand-blue-grad" = "gradient",
+      "brand-sky-grad" = "gradient"
     ),
     radius_card = c("top-right" = "length", "bottom-right" = "length")
   )
@@ -159,7 +191,9 @@ onepagr_theme_schema <- function() {
 theme_eval_expr <- function(fname) {
   paste0(
     "{",
-    "import \"/", fname, "\": theme, theme-grad;",
+    "import \"/",
+    fname,
+    "\": theme, theme-grad;",
     "let tn(v) = repr(type(v));",
     "(",
     "theme: theme.pairs().map(((k, v)) => (k, tn(v))),",
@@ -211,17 +245,25 @@ introspect_theme_typ <- function(path) {
   out <- suppressWarnings(system2(
     quarto_bin,
     args = c(
-      "typst", "eval", shQuote(expr),
-      "--format", "json", "--root", shQuote(root)
+      "typst",
+      "eval",
+      shQuote(expr),
+      "--format",
+      "json",
+      "--root",
+      shQuote(root)
     ),
-    stdout = TRUE, stderr = TRUE
+    stdout = TRUE,
+    stderr = TRUE
   ))
 
   status <- attr(out, "status")
   if (!is.null(status) && status != 0) {
     return(list(
       error = paste(out, collapse = "\n"),
-      theme = NULL, theme_grad = NULL, radius_card = NULL
+      theme = NULL,
+      theme_grad = NULL,
+      radius_card = NULL
     ))
   }
 
@@ -267,8 +309,11 @@ theme_type_vector <- function(m) {
 #'   frame: `key`, `expected`, `actual`), and `unknown` (character vector
 #'   of keys present but outside `expected_types`).
 #' @noRd
-check_theme_dict <- function(actual_matrix, expected_types,
-                             optional_types = character(0)) {
+check_theme_dict <- function(
+  actual_matrix,
+  expected_types,
+  optional_types = character(0)
+) {
   actual_types <- theme_type_vector(actual_matrix)
   missing <- setdiff(names(expected_types), names(actual_types))
   # An optional key is type-checked when present but is never missing or
@@ -290,7 +335,8 @@ check_theme_dict <- function(actual_matrix, expected_types,
     actual %in% accepted
   }
   is_mismatch <- vapply(
-    present, function(k) !type_ok(expected_types[[k]], actual_types[[k]]),
+    present,
+    function(k) !type_ok(expected_types[[k]], actual_types[[k]]),
     logical(1)
   )
   mismatched <- present[is_mismatch]
@@ -315,7 +361,9 @@ check_theme_dict <- function(actual_matrix, expected_types,
 #' @noRd
 empty_type_mismatches <- function() {
   data.frame(
-    key = character(0), expected = character(0), actual = character(0)
+    key = character(0),
+    expected = character(0),
+    actual = character(0)
   )
 }
 
@@ -329,13 +377,17 @@ empty_type_mismatches <- function() {
 #' @noRd
 failed_theme_result <- function(path, error) {
   list(
-    ok = FALSE, path = path, error = error,
-    missing = character(0), missing_grad = character(0),
+    ok = FALSE,
+    path = path,
+    error = error,
+    missing = character(0),
+    missing_grad = character(0),
     type_mismatches = empty_type_mismatches(),
     type_mismatches_grad = empty_type_mismatches(),
     radius_card_missing = character(0),
     radius_card_type_mismatches = empty_type_mismatches(),
-    unknown = character(0), unknown_grad = character(0)
+    unknown = character(0),
+    unknown_grad = character(0)
   )
 }
 
@@ -365,7 +417,9 @@ theme_problems <- function(result) {
   wrong <- function(label, df) {
     if (nrow(df) > 0) {
       paste0(
-        label, "(s): ", paste(describe_type_mismatches(df), collapse = "; ")
+        label,
+        "(s): ",
+        paste(describe_type_mismatches(df), collapse = "; ")
       )
     }
   }
@@ -464,14 +518,21 @@ check_theme <- function(theme = "default", theme_path = NULL) {
     return(invisible(failed_theme_result(path, info$error)))
   }
 
-  theme_check <- check_theme_dict(info$theme, schema$theme, schema$optional_theme)
+  theme_check <- check_theme_dict(
+    info$theme,
+    schema$theme,
+    schema$optional_theme
+  )
   grad_check <- check_theme_dict(info$theme_grad, schema$theme_grad)
 
   rc <- check_radius_card(info$radius_card, theme_check, schema$radius_card)
 
   result <- list(
-    ok = FALSE, path = path, error = NULL,
-    missing = theme_check$missing, missing_grad = grad_check$missing,
+    ok = FALSE,
+    path = path,
+    error = NULL,
+    missing = theme_check$missing,
+    missing_grad = grad_check$missing,
     type_mismatches = theme_check$mismatches,
     type_mismatches_grad = grad_check$mismatches,
     radius_card_missing = rc$missing,
@@ -484,17 +545,25 @@ check_theme <- function(theme = "default", theme_path = NULL) {
 
   if (!result$ok) {
     message(
-      "Theme \"", path, "\" has ", length(problems), " problem(s):\n- ",
+      "Theme \"",
+      path,
+      "\" has ",
+      length(problems),
+      " problem(s):\n- ",
       paste(problems, collapse = "\n- ")
     )
   }
   extra <- c(
     result$unknown,
-    if (length(result$unknown_grad) > 0) paste0("theme-grad.", result$unknown_grad)
+    if (length(result$unknown_grad) > 0) {
+      paste0("theme-grad.", result$unknown_grad)
+    }
   )
   if (length(extra) > 0) {
     message(
-      "Note: theme \"", path, "\" defines key(s) onepagr doesn't use: ",
+      "Note: theme \"",
+      path,
+      "\" defines key(s) onepagr doesn't use: ",
       toString(extra),
       ". Not an error: could be a typo, or intentional for your own ",
       "templates."

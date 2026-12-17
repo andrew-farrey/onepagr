@@ -5,25 +5,29 @@ test_that("a QUARTO_PATH naming a missing file stops before the PDF is cleared",
   path <- write_typ(c("#set document(title: [T])", "#text[{{{note}}}]"))
   withr::local_envvar(QUARTO_PATH = file.path(tempdir(), "no-such-quarto"))
   expect_error(
-    compile_typst(path, list(note = "x"), out), "QUARTO_PATH points at"
+    compile_typst(path, list(note = "x"), out),
+    "QUARTO_PATH points at"
   )
   expect_true(file.exists(out))
 })
 
 test_that("quarto_bin_or_stop accepts a command name that is on the PATH", {
   testthat::local_mocked_bindings(
-    quarto_path = function() "Rscript", .package = "quarto"
+    quarto_path = function() "Rscript",
+    .package = "quarto"
   )
   expect_identical(quarto_bin_or_stop(), "Rscript")
 })
 
 test_that("quarto_bin_or_stop reports an empty or missing path as not found", {
   testthat::local_mocked_bindings(
-    quarto_path = function() "", .package = "quarto"
+    quarto_path = function() "",
+    .package = "quarto"
   )
   expect_error(quarto_bin_or_stop(), "Quarto was not found")
   testthat::local_mocked_bindings(
-    quarto_path = function() NULL, .package = "quarto"
+    quarto_path = function() NULL,
+    .package = "quarto"
   )
   expect_error(quarto_bin_or_stop(), "Quarto was not found")
 })
@@ -173,9 +177,12 @@ test_that("download_with_timeout surfaces a clear message on failure", {
 # real filesystem outside a throwaway tempdir.
 
 test_that("install_quarto downloads the Windows .msi and opens it", {
-  testthat::local_mocked_bindings(Sys.info = function() {
-    c(sysname = "Windows")
-  }, .package = "base")
+  testthat::local_mocked_bindings(
+    Sys.info = function() {
+      c(sysname = "Windows")
+    },
+    .package = "base"
+  )
   testthat::local_mocked_bindings(
     R_user_dir = function(...) tempfile("onepagr-test-"),
     .package = "tools"
@@ -226,9 +233,12 @@ test_that("install_quarto downloads and extracts the macOS tar.gz", {
     },
     add = TRUE
   )
-  testthat::local_mocked_bindings(Sys.info = function() {
-    c(sysname = "Darwin", machine = "arm64")
-  }, .package = "base")
+  testthat::local_mocked_bindings(
+    Sys.info = function() {
+      c(sysname = "Darwin", machine = "arm64")
+    },
+    .package = "base"
+  )
   testthat::local_mocked_bindings(
     R_user_dir = function(...) tempfile("onepagr-test-"),
     .package = "tools"
@@ -276,9 +286,12 @@ test_that("install_quarto downloads and extracts the Linux tar.gz", {
     },
     add = TRUE
   )
-  testthat::local_mocked_bindings(Sys.info = function() {
-    c(sysname = "Linux", machine = "x86_64")
-  }, .package = "base")
+  testthat::local_mocked_bindings(
+    Sys.info = function() {
+      c(sysname = "Linux", machine = "x86_64")
+    },
+    .package = "base"
+  )
   testthat::local_mocked_bindings(
     R_user_dir = function(...) tempfile("onepagr-test-"),
     .package = "tools"
@@ -327,7 +340,8 @@ test_that("set_quarto_path sets QUARTO_PATH for the current session", {
     "QUARTO_PATH set to"
   )
   expect_identical(
-    Sys.getenv("QUARTO_PATH"), normalizePath(quarto_bin, winslash = "/")
+    Sys.getenv("QUARTO_PATH"),
+    normalizePath(quarto_bin, winslash = "/")
   )
 })
 
@@ -379,7 +393,8 @@ test_that("set_quarto_path persists to renviron_path when persist = TRUE", {
   lines <- readLines(renviron_path)
   expect_true(any(grepl(
     paste0('QUARTO_PATH="', normalizePath(quarto_bin, winslash = "/"), '"'),
-    lines, fixed = TRUE
+    lines,
+    fixed = TRUE
   )))
 })
 
@@ -414,41 +429,54 @@ test_that("update_renviron_line appends a new key to a nonexistent file", {
   update_renviron_line("QUARTO_PATH", "/opt/quarto/bin/quarto", renviron_path)
 
   expect_identical(
-    readLines(renviron_path), 'QUARTO_PATH="/opt/quarto/bin/quarto"'
+    readLines(renviron_path),
+    'QUARTO_PATH="/opt/quarto/bin/quarto"'
   )
 })
 
 test_that("update_renviron_line replaces an existing key, keeps other lines", {
   renviron_path <- tempfile()
   on.exit(unlink(renviron_path), add = TRUE)
-  writeLines(c(
-    'SOME_OTHER_VAR="keep-me"',
-    'QUARTO_PATH="/old/stale/path"',
-    'ANOTHER_VAR="also-keep-me"'
-  ), renviron_path)
+  writeLines(
+    c(
+      'SOME_OTHER_VAR="keep-me"',
+      'QUARTO_PATH="/old/stale/path"',
+      'ANOTHER_VAR="also-keep-me"'
+    ),
+    renviron_path
+  )
 
   update_renviron_line("QUARTO_PATH", "/new/path/quarto", renviron_path)
 
-  expect_identical(readLines(renviron_path), c(
-    'SOME_OTHER_VAR="keep-me"',
-    'QUARTO_PATH="/new/path/quarto"',
-    'ANOTHER_VAR="also-keep-me"'
-  ))
+  expect_identical(
+    readLines(renviron_path),
+    c(
+      'SOME_OTHER_VAR="keep-me"',
+      'QUARTO_PATH="/new/path/quarto"',
+      'ANOTHER_VAR="also-keep-me"'
+    )
+  )
 })
 
 test_that("update_renviron_line collapses duplicate keys to one line", {
   renviron_path <- tempfile()
   on.exit(unlink(renviron_path), add = TRUE)
-  writeLines(c(
-    'QUARTO_PATH="/first/stale/path"',
-    'KEEP_ME="yes"',
-    'QUARTO_PATH="/second/stale/path"'
-  ), renviron_path)
+  writeLines(
+    c(
+      'QUARTO_PATH="/first/stale/path"',
+      'KEEP_ME="yes"',
+      'QUARTO_PATH="/second/stale/path"'
+    ),
+    renviron_path
+  )
 
   update_renviron_line("QUARTO_PATH", "/final/path/quarto", renviron_path)
 
-  expect_identical(readLines(renviron_path), c(
-    'QUARTO_PATH="/final/path/quarto"',
-    'KEEP_ME="yes"'
-  ))
+  expect_identical(
+    readLines(renviron_path),
+    c(
+      'QUARTO_PATH="/final/path/quarto"',
+      'KEEP_ME="yes"'
+    )
+  )
 })

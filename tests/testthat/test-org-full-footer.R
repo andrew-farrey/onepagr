@@ -8,8 +8,15 @@ test_that("an organization name renders as typed in every template's footer", {
     out <- tempfile(fileext = ".pdf")
     on.exit(unlink(out), add = TRUE)
     render_onepager(
-      data, template, output = out, keep_typst = FALSE,
-      extra_assets = if (template == "county_choropleth") example_maps() else character(0)
+      data,
+      template,
+      output = out,
+      keep_typst = FALSE,
+      extra_assets = if (template == "county_choropleth") {
+        example_maps()
+      } else {
+        character(0)
+      }
     )
     text <- gsub("\\s+", " ", paste(pdftools::pdf_text(out), collapse = " "))
     expect_true(grepl(org, text, fixed = TRUE), info = template)

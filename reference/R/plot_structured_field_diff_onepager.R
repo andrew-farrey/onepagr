@@ -58,7 +58,10 @@ plot_structured_field_top5_df <- plot_structured_field_diff_df %>%
   filter(
     !str_detect(
       field_label,
-      regex("no\\s+intervention|intervention\\s+or\\s+unknown", ignore_case = TRUE)
+      regex(
+        "no\\s+intervention|intervention\\s+or\\s+unknown",
+        ignore_case = TRUE
+      )
     )
   ) %>%
   group_by(instrument) %>%
@@ -68,37 +71,73 @@ plot_structured_field_top5_df <- plot_structured_field_diff_df %>%
   ungroup() %>%
   mutate(
     field_label_short = case_when(
-      str_detect(field_label, regex("substance abuse problem.*yes", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("substance abuse problem.*yes", ignore_case = TRUE)
+      ) ~
         "Substance use problem",
-      str_detect(field_label, regex("second mental illness", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("second mental illness", ignore_case = TRUE)
+      ) ~
         "Second mental health\ndiagnosis",
-      str_detect(field_label, regex("first mental illness", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("first mental illness", ignore_case = TRUE)
+      ) ~
         "First mental health\ndiagnosis",
-      str_detect(field_label, regex("coroner|medical examiner|\\bCME\\b", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("coroner|medical examiner|\\bCME\\b", ignore_case = TRUE)
+      ) ~
         "CME circumstances\navailable",
-      str_detect(field_label, regex("current diagnosed mental health problem", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("current diagnosed mental health problem", ignore_case = TRUE)
+      ) ~
         "Current mental-health\nproblem",
-      str_detect(field_label, regex("ever treated for.*mental health", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("ever treated for.*mental health", ignore_case = TRUE)
+      ) ~
         "Ever treated for a\nmental-health problem",
-      str_detect(field_label, regex("other mental health diagnosis", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("other mental health diagnosis", ignore_case = TRUE)
+      ) ~
         "Other mental-health\ndiagnosis",
-      str_detect(field_label, regex("alcohol dependence|alcohol problem", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("alcohol dependence|alcohol problem", ignore_case = TRUE)
+      ) ~
         "Alcohol dependence\nor problem",
-      str_detect(field_label, regex("other pain|acute.*chronic|chronic.*acute", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("other pain|acute.*chronic|chronic.*acute", ignore_case = TRUE)
+      ) ~
         "Acute or chronic\npain history",
       str_detect(field_label, regex("major injury", ignore_case = TRUE)) ~
         "History of\nmajor injury",
-      str_detect(field_label, regex("presence of pulse|pulse on", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("presence of pulse|pulse on", ignore_case = TRUE)
+      ) ~
         "Pulse on first responder\narrival",
       str_detect(field_label, regex("heart disease", ignore_case = TRUE)) ~
         "Heart-disease history",
       str_detect(field_label, regex("CPR|LUCAS", ignore_case = TRUE)) ~
         "CPR or LUCAS\nprovided",
-      str_detect(field_label, regex("rescue breathing|BVM", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("rescue breathing|BVM", ignore_case = TRUE)
+      ) ~
         "Rescue breathing\nor BVM",
       str_detect(field_label, regex("epinephrine", ignore_case = TRUE)) ~
         "Epinephrine\nadministered",
-      str_detect(field_label, regex("provided oxygen|oxygen provided|oxygen", ignore_case = TRUE)) ~
+      str_detect(
+        field_label,
+        regex("provided oxygen|oxygen provided|oxygen", ignore_case = TRUE)
+      ) ~
         "Oxygen provided",
       str_detect(field_label, regex("breathing problem", ignore_case = TRUE)) ~
         "Other breathing\nproblem",
@@ -106,7 +145,9 @@ plot_structured_field_top5_df <- plot_structured_field_diff_df %>%
     ),
     difference_per_100 = mean_pct_diff * 100,
     field_label_plot = tidytext::reorder_within(
-      field_label_short, difference_per_100, instrument
+      field_label_short,
+      difference_per_100,
+      instrument
     )
   )
 
@@ -119,17 +160,29 @@ plot_structured_field_diff_onepager <- ggplot(
   plot_structured_field_top5_df,
   aes(x = difference_per_100, y = field_label_plot, fill = instrument)
 ) +
-  geom_vline(xintercept = 0, color = "grey35", linewidth = 0.4, linetype = "dashed") +
+  geom_vline(
+    xintercept = 0,
+    color = "grey35",
+    linewidth = 0.4,
+    linetype = "dashed"
+  ) +
   geom_col(width = 0.7, color = "black", linewidth = 0.3) +
   geom_text(
     # Spells out "linked decedents" directly on each bar rather than
     # relying on the reader to carry that context over from the axis
     # title or panel heading while scanning the bars themselves -- same
     # number, same metric, just fewer inference steps to read it.
-    aes(label = paste0(
-      "+", scales::number(difference_per_100, accuracy = 0.1), " per 100 linked decedents"
-    )),
-    hjust = -0.08, size = 3.2, fontface = "bold", color = "black"
+    aes(
+      label = paste0(
+        "+",
+        scales::number(difference_per_100, accuracy = 0.1),
+        " per 100 linked decedents"
+      )
+    ),
+    hjust = -0.08,
+    size = 3.2,
+    fontface = "bold",
+    color = "black"
   ) +
   facet_wrap(~instrument, scales = "free_y", nrow = 1) +
   tidytext::scale_y_reordered() +
@@ -153,18 +206,34 @@ plot_structured_field_diff_onepager <- ggplot(
   # which is exported for that HTML caption to use, not baked into the
   # PNG). Baking the same text into the image too would be the same
   # duplicate-content problem already fixed once elsewhere on this page.
-  labs(x = "Additional Informative Records per 100 Linked Decedents (vs. Unlinked)", y = NULL) +
+  labs(
+    x = "Additional Informative Records per 100 Linked Decedents (vs. Unlinked)",
+    y = NULL
+  ) +
   pub_theme +
   theme(
-    strip.background = element_rect(fill = "grey95", color = "black", linewidth = 0.4),
+    strip.background = element_rect(
+      fill = "grey95",
+      color = "black",
+      linewidth = 0.4
+    ),
     strip.text = element_text(
-      size = 10.5, face = "bold", color = "black",
+      size = 10.5,
+      face = "bold",
+      color = "black",
       margin = margin(t = 3, r = 3, b = 3, l = 3)
     ),
-    axis.title.x = element_text(size = 9, color = "black", margin = margin(t = 5)),
+    axis.title.x = element_text(
+      size = 9,
+      color = "black",
+      margin = margin(t = 5)
+    ),
     axis.text.x = element_text(size = 8, color = "grey20"),
     axis.text.y = element_text(
-      size = 8.5, color = "grey20", lineheight = 0.9, margin = margin(r = 5)
+      size = 8.5,
+      color = "grey20",
+      lineheight = 0.9,
+      margin = margin(r = 5)
     ),
     axis.ticks.y = element_blank(),
     panel.grid.major.y = element_blank(),

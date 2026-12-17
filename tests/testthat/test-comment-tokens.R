@@ -64,7 +64,8 @@ test_that("an optional-token comment line never receives a value", {
   rendered <- readLines(out, warn = FALSE)
   # The declaration stays one comment line, naming the token, with no value.
   expect_identical(
-    rendered[1], "// optional-token: heading = Results (N = <n>)"
+    rendered[1],
+    "// optional-token: heading = Results (N = <n>)"
   )
   expect_match(rendered[2], "^#text\\[Results \\(N = 5$")
 })
@@ -78,7 +79,11 @@ test_that("a newline in a string value does not add a page", {
   on.exit(unlink(out), add = TRUE)
   render_onepager(data, "cohort_summary", output = out, keep_typst = FALSE)
   expect_identical(pdftools::pdf_info(out)$pages, 2L)
-  expect_false(grepl("urgent: call directly", pdftools::pdf_text(out)[1], fixed = TRUE))
+  expect_false(grepl(
+    "urgent: call directly",
+    pdftools::pdf_text(out)[1],
+    fixed = TRUE
+  ))
 })
 
 test_that("a newline in an alt text does not leak into trend_snapshot", {

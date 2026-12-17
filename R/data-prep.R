@@ -27,7 +27,10 @@ coerce_one_value <- function(name, value) {
   }
   if (length(value) != 1L) {
     stop(
-      "Value for \"", name, "\" has length ", length(value),
+      "Value for \"",
+      name,
+      "\" has length ",
+      length(value),
       "; pass a single string.",
       call. = FALSE
     )
@@ -43,7 +46,9 @@ coerce_one_value <- function(name, value) {
   }
   if (is.logical(value)) {
     stop(
-      "Value for \"", name, "\" is an R logical; use the string \"true\" or ",
+      "Value for \"",
+      name,
+      "\" is an R logical; use the string \"true\" or ",
       "\"false\" (or the exact text you want shown).",
       call. = FALSE
     )
@@ -52,7 +57,10 @@ coerce_one_value <- function(name, value) {
     return(format_number_value(name, value))
   }
   stop(
-    "Value for \"", name, "\" is a ", class(value)[1],
+    "Value for \"",
+    name,
+    "\" is a ",
+    class(value)[1],
     ", which cannot go into a template; pass a single string.",
     call. = FALSE
   )
@@ -61,7 +69,11 @@ coerce_one_value <- function(name, value) {
 format_number_value <- function(name, value) {
   if (!is.finite(value)) {
     stop(
-      "Value for \"", name, "\" is not a finite number (", value, ").",
+      "Value for \"",
+      name,
+      "\" is not a finite number (",
+      value,
+      ").",
       call. = FALSE
     )
   }
@@ -72,7 +84,10 @@ format_number_value <- function(name, value) {
     return(format(value, scientific = FALSE, trim = TRUE, digits = 6))
   }
   stop(
-    "Value for \"", name, "\" is the number ", format(value, digits = 15),
+    "Value for \"",
+    name,
+    "\" is the number ",
+    format(value, digits = 15),
     "; format it first with fmt_n() or fmt_pct() so the report shows the ",
     "precision you intend.",
     call. = FALSE
@@ -170,7 +185,9 @@ check_bracket_balance <- function(spec, data) {
     }
     if (!brackets_balanced(as.character(value))) {
       stop(
-        "Value for \"", tok, "\" has an unbalanced \"[\" or \"]\", which ",
+        "Value for \"",
+        tok,
+        "\" has an unbalanced \"[\" or \"]\", which ",
         "would break the Typst compile. Escape a literal bracket with a ",
         "backslash, or use typst_escape() for plain text.",
         call. = FALSE
@@ -205,9 +222,12 @@ value_missing <- function(data, tok) {
 # Token names referenced as {{{name}}} inside the supplied string values.
 tokens_referenced_in_values <- function(data) {
   pattern <- "[{][{][{][[:space:]]*([A-Za-z0-9_]+)[[:space:]]*[}][}][}]"
-  texts <- unlist(lapply(data, function(v) {
-    if (is.character(v) && length(v) == 1L && !is.na(v)) v
-  }), use.names = FALSE)
+  texts <- unlist(
+    lapply(data, function(v) {
+      if (is.character(v) && length(v) == 1L && !is.na(v)) v
+    }),
+    use.names = FALSE
+  )
   found <- unlist(regmatches(texts, gregexpr(pattern, texts, perl = TRUE)))
   unique(sub(pattern, "\\1", found, perl = TRUE))
 }
@@ -228,16 +248,24 @@ tokens_referenced_in_values <- function(data) {
 check_template_data <- function(spec, data) {
   tokens <- spec$tokens
   omitted <- names(spec$defaults)[vapply(
-    names(spec$defaults), function(tok) value_missing(data, tok), logical(1)
+    names(spec$defaults),
+    function(tok) value_missing(data, tok),
+    logical(1)
   )]
-  uses_omitted_default <- vapply(tokens$needed_by, function(by) {
-    !is.na(by) && any(trimws(strsplit(by, ",", fixed = TRUE)[[1]]) %in% omitted)
-  }, logical(1))
+  uses_omitted_default <- vapply(
+    tokens$needed_by,
+    function(by) {
+      !is.na(by) &&
+        any(trimws(strsplit(by, ",", fixed = TRUE)[[1]]) %in% omitted)
+    },
+    logical(1)
+  )
   # Only what this template's own tokens lead to, through any chain of values:
   # one data list can be shared across templates, and what another template's
   # value refers to is not needed here.
   referenced <- setdiff(
-    tokens_reachable(data, tokens$token), names(spec$defaults)
+    tokens_reachable(data, tokens$token),
+    names(spec$defaults)
   )
   needed <- unique(c(
     tokens$token[tokens$kind == "required"],
@@ -248,7 +276,9 @@ check_template_data <- function(spec, data) {
   missing <- needed[vapply(needed, function(tok) value_missing(data, tok), NA)]
   if (length(missing) > 0) {
     stop(
-      "Missing or NA required token(s) for ", template_label(spec$path), ": ",
+      "Missing or NA required token(s) for ",
+      template_label(spec$path),
+      ": ",
       toString(missing),
       call. = FALSE
     )
@@ -265,8 +295,12 @@ check_template_data <- function(spec, data) {
     text <- trimws(as.character(data[[tok]][1]))
     if (!grepl("^[0-9]+([.][0-9]+)?$", text) || as.numeric(text) > 100) {
       stop(
-        'Token "', tok, '" must be a plain number from 0 to 100 (for ',
-        'example 64.6), not "', text, '".',
+        'Token "',
+        tok,
+        '" must be a plain number from 0 to 100 (for ',
+        'example 64.6), not "',
+        text,
+        '".',
         call. = FALSE
       )
     }
@@ -279,21 +313,29 @@ check_template_data <- function(spec, data) {
     if (!grepl("^[A-Za-z]{2,3}$", lang)) {
       stop(
         'Token "doc_lang" must be a two- or three-letter language code such ',
-        'as "en" or "es", not "', lang, '". For "en-US", use "en".',
+        'as "en" or "es", not "',
+        lang,
+        '". For "en-US", use "en".',
         call. = FALSE
       )
     }
   }
 
-  blank <- needed[vapply(needed, function(tok) {
-    value <- data[[tok]]
-    is.character(value) && !nzchar(trimws(value[1]))
-  }, NA)]
+  blank <- needed[vapply(
+    needed,
+    function(tok) {
+      value <- data[[tok]]
+      is.character(value) && !nzchar(trimws(value[1]))
+    },
+    NA
+  )]
   blank <- setdiff(blank, spec$allow_empty)
   if (length(blank) > 0) {
     warning(
-      "Blank value for required token(s): ", toString(blank),
-      '. If blank is intended, declare "// allow-empty: ', blank[1],
+      "Blank value for required token(s): ",
+      toString(blank),
+      '. If blank is intended, declare "// allow-empty: ',
+      blank[1],
       '" in the template.',
       call. = FALSE
     )

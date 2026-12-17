@@ -5,7 +5,11 @@
 run_fake_install <- function(sysname, machine, layout) {
   old <- Sys.getenv("QUARTO_PATH", unset = NA)
   on.exit(
-    if (is.na(old)) Sys.unsetenv("QUARTO_PATH") else Sys.setenv(QUARTO_PATH = old)
+    if (is.na(old)) {
+      Sys.unsetenv("QUARTO_PATH")
+    } else {
+      Sys.setenv(QUARTO_PATH = old)
+    }
   )
   testthat::local_mocked_bindings(
     Sys.info = function() c(sysname = sysname, machine = machine),
@@ -23,8 +27,16 @@ run_fake_install <- function(sysname, machine, layout) {
     },
     untar = function(tarfile, exdir) {
       if (layout != "empty") {
-        root <- if (layout == "nested") file.path(exdir, "quarto-9.9.9") else exdir
-        dir.create(file.path(root, "bin"), recursive = TRUE, showWarnings = FALSE)
+        root <- if (layout == "nested") {
+          file.path(exdir, "quarto-9.9.9")
+        } else {
+          exdir
+        }
+        dir.create(
+          file.path(root, "bin"),
+          recursive = TRUE,
+          showWarnings = FALSE
+        )
         file.create(file.path(root, "bin", "quarto"))
       }
       invisible(0)
@@ -51,11 +63,13 @@ test_that("a nested Linux-style archive (quarto-<version>/bin) is installed", {
 test_that("a 64-bit ARM Linux machine gets the arm64 build", {
   expect_match(
     run_fake_install("Linux", "aarch64", "nested")$url,
-    "linux-arm64.tar.gz", fixed = TRUE
+    "linux-arm64.tar.gz",
+    fixed = TRUE
   )
   expect_match(
     run_fake_install("Linux", "x86_64", "nested")$url,
-    "linux-amd64.tar.gz", fixed = TRUE
+    "linux-amd64.tar.gz",
+    fixed = TRUE
   )
 })
 
@@ -70,7 +84,11 @@ test_that("set_quarto_path persists an absolute path, not a relative one", {
   old_env <- Sys.getenv("QUARTO_PATH", unset = NA)
   withr::local_dir(tempdir())
   on.exit({
-    if (is.na(old_env)) Sys.unsetenv("QUARTO_PATH") else Sys.setenv(QUARTO_PATH = old_env)
+    if (is.na(old_env)) {
+      Sys.unsetenv("QUARTO_PATH")
+    } else {
+      Sys.setenv(QUARTO_PATH = old_env)
+    }
   })
   file.create("quarto")
   on.exit(unlink("quarto"), add = TRUE)

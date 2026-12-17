@@ -50,8 +50,12 @@ example_data <- function(template) {
   path <- system.file("examples", file, package = "onepagr")
   if (!nzchar(path)) {
     stop(
-      "No example data for template \"", template, "\": expected ",
-      "inst/examples/", file, ".",
+      "No example data for template \"",
+      template,
+      "\": expected ",
+      "inst/examples/",
+      file,
+      ".",
       call. = FALSE
     )
   }

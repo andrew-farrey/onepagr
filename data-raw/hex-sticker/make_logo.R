@@ -60,7 +60,8 @@ report_icon <- ggplot() +
     "polygon",
     x = c(0.19, 0.66, 0.77, 0.77, 0.19),
     y = c(0.13, 0.13, 0.24, 0.87, 0.87),
-    fill = onepagr_colours[["sky"]], colour = onepagr_colours[["midnight"]],
+    fill = onepagr_colours[["sky"]],
+    colour = onepagr_colours[["midnight"]],
     linewidth = 1.2
   ) +
   # Front page with folded corner
@@ -68,44 +69,80 @@ report_icon <- ggplot() +
     "polygon",
     x = c(0.28, 0.66, 0.82, 0.82, 0.28),
     y = c(0.19, 0.19, 0.35, 0.95, 0.95),
-    fill = onepagr_colours[["paper"]], colour = onepagr_colours[["midnight"]],
+    fill = onepagr_colours[["paper"]],
+    colour = onepagr_colours[["midnight"]],
     linewidth = 1.5
   ) +
   # Fold line
   annotate(
-    "segment", x = 0.66, xend = 0.66, y = 0.19, yend = 0.35,
-    colour = onepagr_colours[["midnight"]], linewidth = 1.3
+    "segment",
+    x = 0.66,
+    xend = 0.66,
+    y = 0.19,
+    yend = 0.35,
+    colour = onepagr_colours[["midnight"]],
+    linewidth = 1.3
   ) +
   annotate(
-    "segment", x = 0.66, xend = 0.82, y = 0.35, yend = 0.35,
-    colour = onepagr_colours[["midnight"]], linewidth = 1.3
+    "segment",
+    x = 0.66,
+    xend = 0.82,
+    y = 0.35,
+    yend = 0.35,
+    colour = onepagr_colours[["midnight"]],
+    linewidth = 1.3
   ) +
   # Report title and accessible content blocks
   annotate(
-    "segment", x = 0.37, xend = 0.68, y = 0.77, yend = 0.77,
-    colour = onepagr_colours[["midnight"]], linewidth = 3.8,
+    "segment",
+    x = 0.37,
+    xend = 0.68,
+    y = 0.77,
+    yend = 0.77,
+    colour = onepagr_colours[["midnight"]],
+    linewidth = 3.8,
     lineend = "round"
   ) +
   annotate(
-    "segment", x = 0.40, xend = 0.75, y = 0.65, yend = 0.65,
-    colour = onepagr_colours[["blue"]], linewidth = 3.2,
+    "segment",
+    x = 0.40,
+    xend = 0.75,
+    y = 0.65,
+    yend = 0.65,
+    colour = onepagr_colours[["blue"]],
+    linewidth = 3.2,
     lineend = "round"
   ) +
   annotate(
-    "segment", x = 0.40, xend = 0.57, y = 0.55, yend = 0.55,
-    colour = onepagr_colours[["critical"]], linewidth = 3.2,
+    "segment",
+    x = 0.40,
+    xend = 0.57,
+    y = 0.55,
+    yend = 0.55,
+    colour = onepagr_colours[["critical"]],
+    linewidth = 3.2,
     lineend = "round"
   ) +
   annotate(
-    "segment", x = 0.40, xend = 0.51, y = 0.45, yend = 0.45,
-    colour = onepagr_colours[["warning"]], linewidth = 3.2,
+    "segment",
+    x = 0.40,
+    xend = 0.51,
+    y = 0.45,
+    yend = 0.45,
+    colour = onepagr_colours[["warning"]],
+    linewidth = 3.2,
     lineend = "round"
   ) +
   # Accessibility/check badge
   annotate(
-    "point", x = 0.79, y = 0.84,
-    shape = 21, size = 17, stroke = 1.2,
-    fill = onepagr_colours[["green"]], colour = onepagr_colours[["green_dark"]]
+    "point",
+    x = 0.79,
+    y = 0.84,
+    shape = 21,
+    size = 17,
+    stroke = 1.2,
+    fill = onepagr_colours[["green"]],
+    colour = onepagr_colours[["green_dark"]]
   ) +
   # Official Microsoft Fluent Accessibility Checkmark Regular icon
   ggimage::geom_image(
@@ -151,7 +188,9 @@ hexSticker::sticker(
 
 # man/figures/logo.png at 240px wide is the usethis::use_logo() convention
 # for an R package README/pkgdown hex logo.
-if (!dir.exists(figures_dir)) dir.create(figures_dir, recursive = TRUE)
+if (!dir.exists(figures_dir)) {
+  dir.create(figures_dir, recursive = TRUE)
+}
 magick::image_read(sticker_png) |>
   magick::image_resize("240x") |>
   magick::image_write(file.path(figures_dir, "logo.png"), format = "png")

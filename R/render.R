@@ -112,9 +112,16 @@
 #' )
 #' }
 #' @export
-render_onepager <- function(data, template, theme = "default",
-                            theme_path = NULL, output, keep_typst = TRUE,
-                            extra_assets = character(0), font_dir = NULL) {
+render_onepager <- function(
+  data,
+  template,
+  theme = "default",
+  theme_path = NULL,
+  output,
+  keep_typst = TRUE,
+  extra_assets = character(0),
+  font_dir = NULL
+) {
   template_path <- resolve_template(template)
   theme_src <- resolve_theme(theme, theme_path)
   check_extra_assets(extra_assets, template_path)
@@ -178,8 +185,12 @@ note_page_count <- function(template_path, output, template) {
   }
   if (actual != designed) {
     message(
-      template, " is designed for ", designed, " pages; this render produced ",
-      actual, "."
+      template,
+      " is designed for ",
+      designed,
+      " pages; this render produced ",
+      actual,
+      "."
     )
   }
   invisible(NULL)

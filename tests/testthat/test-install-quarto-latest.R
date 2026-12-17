@@ -24,12 +24,17 @@ test_that("a tag without a leading v is accepted", {
 })
 
 test_that("a reply with no usable version stops with the way out", {
-  for (json in c("{}", '{"tag_name": "nightly"}', '{"tag_name": ["v1.1", "v1.2"]}',
-                 "not json at all")) {
+  for (json in c(
+    "{}",
+    '{"tag_name": "nightly"}',
+    '{"tag_name": ["v1.1", "v1.2"]}',
+    "not json at all"
+  )) {
     mock_release_reply(json)
     expect_error(
       latest_quarto_version(),
-      "install_quarto(version = ", fixed = TRUE
+      "install_quarto(version = ",
+      fixed = TRUE
     )
   }
 })
@@ -50,8 +55,16 @@ test_that("a version string is checked before it reaches a URL or a folder name"
   expect_no_warning(check_quarto_version_string("1.10.18"))
   expect_no_warning(check_quarto_version_string("1.11.9"))
   expect_no_warning(check_quarto_version_string("2.0"))
-  for (bad in list("", "latest", "1.10; rm -rf /", "../1.10.18", "v1.10.18", NA,
-                   c("1.10.18", "1.11.9"), 1.1)) {
+  for (bad in list(
+    "",
+    "latest",
+    "1.10; rm -rf /",
+    "../1.10.18",
+    "v1.10.18",
+    NA,
+    c("1.10.18", "1.11.9"),
+    1.1
+  )) {
     expect_error(check_quarto_version_string(bad), "must be \"latest\" or")
   }
 })
@@ -68,7 +81,11 @@ test_that("the default version is the newest stable release", {
 test_that("install_quarto() with no version downloads the newest stable release", {
   old <- Sys.getenv("QUARTO_PATH", unset = NA)
   withr::defer(
-    if (is.na(old)) Sys.unsetenv("QUARTO_PATH") else Sys.setenv(QUARTO_PATH = old)
+    if (is.na(old)) {
+      Sys.unsetenv("QUARTO_PATH")
+    } else {
+      Sys.setenv(QUARTO_PATH = old)
+    }
   )
   testthat::local_mocked_bindings(
     Sys.info = function() c(sysname = "Linux", machine = "x86_64"),
@@ -86,7 +103,11 @@ test_that("install_quarto() with no version downloads the newest stable release"
       invisible(0)
     },
     untar = function(tarfile, exdir) {
-      dir.create(file.path(exdir, "bin"), recursive = TRUE, showWarnings = FALSE)
+      dir.create(
+        file.path(exdir, "bin"),
+        recursive = TRUE,
+        showWarnings = FALSE
+      )
       file.create(file.path(exdir, "bin", "quarto"))
       invisible(0)
     },

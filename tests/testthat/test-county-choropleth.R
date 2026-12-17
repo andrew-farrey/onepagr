@@ -9,8 +9,10 @@ test_that("county_choropleth renders end-to-end with extra_assets", {
   maps <- example_maps()
   render_onepager(
     sample_data_county_choropleth,
-    template = "county_choropleth", theme = "uk",
-    output = out_pdf, keep_typst = FALSE,
+    template = "county_choropleth",
+    theme = "uk",
+    output = out_pdf,
+    keep_typst = FALSE,
     extra_assets = maps
   )
 
@@ -31,8 +33,10 @@ test_that("county_choropleth stays at exactly 2 pages", {
   maps <- example_maps()
   render_onepager(
     sample_data_county_choropleth,
-    template = "county_choropleth", theme = "default",
-    output = out_pdf, keep_typst = FALSE,
+    template = "county_choropleth",
+    theme = "default",
+    output = out_pdf,
+    keep_typst = FALSE,
     extra_assets = maps
   )
   expect_identical(pdftools::pdf_info(out_pdf)$pages, 2L)
@@ -64,8 +68,10 @@ test_that("county_choropleth stays at 2 pages with an unusual aspect ratio", {
   source("fixtures/sample_data_county_choropleth.R", local = TRUE)
   render_onepager(
     sample_data_county_choropleth,
-    template = "county_choropleth", theme = "default",
-    output = out_pdf, keep_typst = FALSE,
+    template = "county_choropleth",
+    theme = "default",
+    output = out_pdf,
+    keep_typst = FALSE,
     extra_assets = tall_maps
   )
   expect_identical(pdftools::pdf_info(out_pdf)$pages, 2L)
@@ -77,8 +83,10 @@ test_that("county_choropleth errors clearly on a missing extra_assets file", {
   expect_error(
     render_onepager(
       sample_data_county_choropleth,
-      template = "county_choropleth", theme = "uk",
-      output = out_pdf, keep_typst = FALSE,
+      template = "county_choropleth",
+      theme = "uk",
+      output = out_pdf,
+      keep_typst = FALSE,
       extra_assets = file.path(tempdir(), "does-not-exist.png")
     ),
     "extra_assets file"
@@ -98,10 +106,17 @@ test_that("county_choropleth footer sizing defaults, explicit values, and overri
     out <- file.path(out_dir, paste0(name, ".pdf"))
     render_onepager(
       c(sample_data_county_choropleth, extra),
-      template = "county_choropleth", theme = "default",
-      output = out, keep_typst = TRUE, extra_assets = maps
+      template = "county_choropleth",
+      theme = "default",
+      output = out,
+      keep_typst = TRUE,
+      extra_assets = maps
     )
-    rendered <- file.path(out_dir, paste0(name, "_typst"), "template_rendered.typ")
+    rendered <- file.path(
+      out_dir,
+      paste0(name, "_typst"),
+      "template_rendered.typ"
+    )
     list(
       pdf = out,
       typ = paste(readLines(rendered, warn = FALSE), collapse = "\n"),
@@ -114,16 +129,28 @@ test_that("county_choropleth footer sizing defaults, explicit values, and overri
   expect_match(omitted$typ, "logo-a-height: float(\"32\") * 1pt", fixed = TRUE)
   expect_match(omitted$typ, "logo-b-dy: float(\"0\") * 1pt", fixed = TRUE)
 
-  explicit <- render_with("explicit", list(
-    logo_a_height = 32, logo_height = 32, logo_b_height = 32,
-    logo_a_dy = 0, logo_dy = 0, logo_b_dy = 0
-  ))
+  explicit <- render_with(
+    "explicit",
+    list(
+      logo_a_height = 32,
+      logo_height = 32,
+      logo_b_height = 32,
+      logo_a_dy = 0,
+      logo_dy = 0,
+      logo_b_dy = 0
+    )
+  )
   expect_identical(omitted$page1, explicit$page1)
 
-  overridden <- render_with("overridden", list(
-    logo_a_height = 28, logo_height = 20, logo_b_height = 36,
-    logo_b_dy = -3
-  ))
+  overridden <- render_with(
+    "overridden",
+    list(
+      logo_a_height = 28,
+      logo_height = 20,
+      logo_b_height = 36,
+      logo_b_dy = -3
+    )
+  )
   expect_identical(pdftools::pdf_info(overridden$pdf)$pages, 2L)
   expect_match(overridden$typ, "logo-height: float(\"20\") * 1pt", fixed = TRUE)
   expect_match(overridden$typ, "logo-b-dy: float(\"-3\") * 1pt", fixed = TRUE)

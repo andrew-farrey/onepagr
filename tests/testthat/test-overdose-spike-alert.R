@@ -8,8 +8,10 @@ test_that("overdose_spike_alert renders end-to-end", {
   source("fixtures/sample_data_overdose_spike_alert.R", local = TRUE)
   render_onepager(
     sample_data_overdose_spike_alert,
-    template = "overdose_spike_alert", theme = "uk",
-    output = out_pdf, keep_typst = FALSE
+    template = "overdose_spike_alert",
+    theme = "uk",
+    output = out_pdf,
+    keep_typst = FALSE
   )
 
   expect_true(file.exists(out_pdf))
@@ -28,8 +30,11 @@ test_that("overdose_spike_alert respects show_resources = false", {
   data$show_resources <- "false"
   data$resources_text <- ""
   render_onepager(
-    data, template = "overdose_spike_alert", theme = "default",
-    output = out_pdf, keep_typst = FALSE
+    data,
+    template = "overdose_spike_alert",
+    theme = "default",
+    output = out_pdf,
+    keep_typst = FALSE
   )
 
   expect_true(file.exists(out_pdf))

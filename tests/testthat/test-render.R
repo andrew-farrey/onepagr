@@ -47,7 +47,8 @@ test_that("a bracket error is reported before any folder is touched", {
   data <- example_data("cohort_summary")
   data$doc_subtitle <- "Counts rose (see note 1]"
   expect_error(
-    render_onepager(data, "cohort_summary", output = out_pdf), "unbalanced"
+    render_onepager(data, "cohort_summary", output = out_pdf),
+    "unbalanced"
   )
   expect_false(dir.exists(dirname(out_pdf)))
 })
@@ -56,7 +57,9 @@ test_that("render_onepager errors clearly for an unknown template", {
   out_pdf <- tempfile(fileext = ".pdf")
   expect_error(
     render_onepager(
-      data = list(), template = "does-not-exist", output = out_pdf
+      data = list(),
+      template = "does-not-exist",
+      output = out_pdf
     ),
     "not a built-in template"
   )
@@ -71,7 +74,10 @@ test_that("render_onepager keep_typst = TRUE leaves a tree next to the PDF", {
 
   source("fixtures/sample_data.R", local = TRUE)
   render_onepager(
-    sample_data, template = "cohort_summary", theme = "uk", output = out_pdf
+    sample_data,
+    template = "cohort_summary",
+    theme = "uk",
+    output = out_pdf
   )
 
   expect_true(file.exists(out_pdf))
@@ -95,8 +101,11 @@ test_that("render_onepager creates a nested output dir that doesn't exist", {
 
   source("fixtures/sample_data.R", local = TRUE)
   render_onepager(
-    sample_data, template = "cohort_summary", theme = "default",
-    output = out_pdf, keep_typst = FALSE
+    sample_data,
+    template = "cohort_summary",
+    theme = "default",
+    output = out_pdf,
+    keep_typst = FALSE
   )
 
   expect_true(file.exists(out_pdf))
@@ -111,8 +120,11 @@ test_that("render_onepager keep_typst = FALSE leaves only the PDF", {
 
   source("fixtures/sample_data.R", local = TRUE)
   render_onepager(
-    sample_data, template = "trend_snapshot", theme = "default",
-    output = out_pdf, keep_typst = FALSE
+    sample_data,
+    template = "trend_snapshot",
+    theme = "default",
+    output = out_pdf,
+    keep_typst = FALSE
   )
 
   expect_true(file.exists(out_pdf))
@@ -139,7 +151,10 @@ test_that("the three fixed templates declare 2 designed pages, the alerts none",
     designed[c("cohort_summary", "trend_snapshot", "county_choropleth")],
     c(cohort_summary = 2L, trend_snapshot = 2L, county_choropleth = 2L)
   )
-  expect_true(all(is.na(designed[c("overdose_spike_alert", "syndromic_alert")])))
+  expect_true(all(is.na(designed[c(
+    "overdose_spike_alert",
+    "syndromic_alert"
+  )])))
 })
 
 test_that("note_page_count messages only when the page count differs", {
@@ -149,7 +164,8 @@ test_that("note_page_count messages only when the page count differs", {
   on.exit(unlink(typ))
 
   testthat::local_mocked_bindings(
-    pdf_info = function(...) list(pages = 3L), .package = "pdftools"
+    pdf_info = function(...) list(pages = 3L),
+    .package = "pdftools"
   )
   expect_message(
     note_page_count(typ, "unused.pdf", "cohort_summary"),
@@ -157,7 +173,8 @@ test_that("note_page_count messages only when the page count differs", {
   )
 
   testthat::local_mocked_bindings(
-    pdf_info = function(...) list(pages = 1L), .package = "pdftools"
+    pdf_info = function(...) list(pages = 1L),
+    .package = "pdftools"
   )
   expect_message(
     note_page_count(typ, "unused.pdf", "cohort_summary"),
@@ -165,7 +182,8 @@ test_that("note_page_count messages only when the page count differs", {
   )
 
   testthat::local_mocked_bindings(
-    pdf_info = function(...) list(pages = 2L), .package = "pdftools"
+    pdf_info = function(...) list(pages = 2L),
+    .package = "pdftools"
   )
   expect_no_message(note_page_count(typ, "unused.pdf", "cohort_summary"))
 })
@@ -189,7 +207,8 @@ test_that("note_page_count stays silent when the PDF cannot be read", {
   writeLines("// designed-pages: 2", typ)
   on.exit(unlink(typ))
   testthat::local_mocked_bindings(
-    pdf_info = function(...) stop("unreadable"), .package = "pdftools"
+    pdf_info = function(...) stop("unreadable"),
+    .package = "pdftools"
   )
   expect_no_message(note_page_count(typ, "unused.pdf", "cohort_summary"))
   expect_no_error(note_page_count(typ, "unused.pdf", "cohort_summary"))
@@ -198,8 +217,10 @@ test_that("note_page_count stays silent when the PDF cannot be read", {
 render_to_tmp <- function(...) {
   out <- tempfile(fileext = ".pdf")
   render_onepager(
-    example_data("overdose_spike_alert"), "overdose_spike_alert",
-    output = out, ...
+    example_data("overdose_spike_alert"),
+    "overdose_spike_alert",
+    output = out,
+    ...
   )
 }
 
@@ -229,8 +250,10 @@ test_that("a missing extra asset is reported before anything is staged", {
   out <- tempfile(fileext = ".pdf")
   expect_error(
     render_onepager(
-      example_data("overdose_spike_alert"), "overdose_spike_alert",
-      output = out, extra_assets = "no-such-file.png"
+      example_data("overdose_spike_alert"),
+      "overdose_spike_alert",
+      output = out,
+      extra_assets = "no-such-file.png"
     ),
     "not found"
   )
@@ -245,7 +268,9 @@ test_that("an unrelated folder at the work-folder path is not deleted", {
   on.exit(unlink(work, recursive = TRUE))
   expect_error(
     render_onepager(
-      example_data("overdose_spike_alert"), "overdose_spike_alert", output = out
+      example_data("overdose_spike_alert"),
+      "overdose_spike_alert",
+      output = out
     ),
     "not an onepagr work"
   )
@@ -278,18 +303,27 @@ test_that("doc_lang reaches the Typst document language", {
   on.exit(unlink(dest, recursive = TRUE))
   path <- file.path(dest, "template.typ")
   data <- utils::modifyList(
-    example_data("overdose_spike_alert"), list(doc_lang = "es")
+    example_data("overdose_spike_alert"),
+    list(doc_lang = "es")
   )
   out <- write_rendered_typ(path, fill_token_defaults(path, data))
-  expect_true(any(grepl("lang: \"es\"", readLines(out, warn = FALSE), fixed = TRUE)))
+  expect_true(any(grepl(
+    "lang: \"es\"",
+    readLines(out, warn = FALSE),
+    fixed = TRUE
+  )))
 })
 
 test_that("a Spanish document compiles", {
   skip_if_no_onepagr_typst()
   out <- tempfile(fileext = ".pdf")
-  on.exit(unlink(c(out, sub(".pdf", "_typst", out, fixed = TRUE)), recursive = TRUE))
+  on.exit(unlink(
+    c(out, sub(".pdf", "_typst", out, fixed = TRUE)),
+    recursive = TRUE
+  ))
   data <- utils::modifyList(
-    example_data("overdose_spike_alert"), list(doc_lang = "es")
+    example_data("overdose_spike_alert"),
+    list(doc_lang = "es")
   )
   render_onepager(data, "overdose_spike_alert", output = out)
   expect_true(file.exists(out))
@@ -305,7 +339,9 @@ test_that("an exported template at the work-folder path is not deleted", {
   on.exit(unlink(work, recursive = TRUE))
   expect_error(
     render_onepager(
-      example_data("overdose_spike_alert"), "overdose_spike_alert", output = out
+      example_data("overdose_spike_alert"),
+      "overdose_spike_alert",
+      output = out
     ),
     "not an onepagr work"
   )

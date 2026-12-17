@@ -8,7 +8,8 @@
 typst_version_via_quarto <- function(quarto_bin) {
   out <- tryCatch(
     system2(quarto_bin, c("typst", "--version"), stdout = TRUE, stderr = TRUE),
-    error = function(e) character(0), warning = function(w) character(0)
+    error = function(e) character(0),
+    warning = function(w) character(0)
   )
   match <- regmatches(out, regexpr("[0-9]+\\.[0-9]+\\.[0-9]+", out))
   if (length(match) == 0) NA else package_version(match[[1]])
@@ -33,8 +34,10 @@ typst_version_via_quarto <- function(quarto_bin) {
 #' @noRd
 typst_eval_supported <- function(quarto_bin) {
   out <- suppressWarnings(system2(
-    quarto_bin, c("typst", "eval", shQuote("1")),
-    stdout = TRUE, stderr = TRUE
+    quarto_bin,
+    c("typst", "eval", shQuote("1")),
+    stdout = TRUE,
+    stderr = TRUE
   ))
   status <- attr(out, "status")
   is.null(status) || status == 0
@@ -81,7 +84,10 @@ check_quarto <- function(min_typst_version = "0.15.1") {
       "QUARTO_PATH environment variable at its binary instead."
     )
     return(invisible(list(
-      available = FALSE, quarto_version = NA, typst_version = NA, ok = FALSE
+      available = FALSE,
+      quarto_version = NA,
+      typst_version = NA,
+      ok = FALSE
     )))
   }
 
@@ -92,9 +98,12 @@ check_quarto <- function(min_typst_version = "0.15.1") {
   ok <- !is.na(typst_ver) && typst_ver >= package_version(min_typst_version)
   if (!ok) {
     message(
-      "Quarto ", quarto_ver, " was found, bundling Typst ",
+      "Quarto ",
+      quarto_ver,
+      " was found, bundling Typst ",
       if (is.na(typst_ver)) "(version could not be determined)" else typst_ver,
-      ", but onepagr needs at least Typst ", min_typst_version,
+      ", but onepagr needs at least Typst ",
+      min_typst_version,
       " for --pdf-standard ua-1 / --features a11y-extras support. ",
       "Quarto's own version number is NOT a reliable indicator of this:",
       " some Quarto releases went several versions without updating their",
@@ -108,7 +117,9 @@ check_quarto <- function(min_typst_version = "0.15.1") {
     )
   }
   invisible(list(
-    available = TRUE, quarto_version = quarto_ver, typst_version = typst_ver,
+    available = TRUE,
+    quarto_version = quarto_ver,
+    typst_version = typst_ver,
     ok = ok
   ))
 }
@@ -140,7 +151,10 @@ download_with_timeout <- function(url, dest, min_timeout = 600) {
     utils::download.file(url, dest, mode = "wb"),
     error = function(e) {
       stop(
-        "Failed to download ", url, ": ", conditionMessage(e),
+        "Failed to download ",
+        url,
+        ": ",
+        conditionMessage(e),
         ". Check your internet connection, or install Quarto manually ",
         "from https://quarto.org/docs/get-started/.",
         call. = FALSE
@@ -274,7 +288,10 @@ install_quarto <- function(version = "latest", dir = NULL, force = FALSE) {
   message("Quarto ", version, " installed to ", dirname(dirname(bin_path)), ".")
   set_quarto_path(bin_path)
   tidy_quarto_install_dir(
-    install_dir, managed, keep = basename(folder), in_use = in_use
+    install_dir,
+    managed,
+    keep = basename(folder),
+    in_use = in_use
   )
   invisible(install_dir)
 }
@@ -347,8 +364,13 @@ quarto_already_covers <- function(version) {
     return(FALSE)
   }
   message(
-    "Quarto ", current$version, " (", current$path, ") is already as new as ",
-    version, ", so nothing was installed. Use force = TRUE to install anyway."
+    "Quarto ",
+    current$version,
+    " (",
+    current$path,
+    ") is already as new as ",
+    version,
+    ", so nothing was installed. Use force = TRUE to install anyway."
   )
   TRUE
 }
@@ -369,7 +391,9 @@ prepare_quarto_install_dir <- function(install_dir) {
   unlink(probe)
   if (!writable) {
     stop(
-      "Cannot write to ", install_dir, ". Pick a folder you can write to with ",
+      "Cannot write to ",
+      install_dir,
+      ". Pick a folder you can write to with ",
       "install_quarto(dir = ...), or ask an administrator to install Quarto ",
       "and point onepagr at it with set_quarto_path().",
       call. = FALSE
@@ -392,12 +416,19 @@ install_quarto_msi <- function(version, install_dir, managed) {
   dest <- file.path(install_dir, file_name)
   download_with_timeout(paste0(quarto_download_base(version), file_name), dest)
   message(
-    "Downloaded the Quarto ", version, " installer to ", dest,
+    "Downloaded the Quarto ",
+    version,
+    " installer to ",
+    dest,
     ". Opening it now: complete the installer, then restart R."
   )
   utils::browseURL(dest)
   tidy_quarto_install_dir(
-    install_dir, managed, keep = NULL, keep_file = file_name, in_use = character(0)
+    install_dir,
+    managed,
+    keep = NULL,
+    keep_file = file_name,
+    in_use = character(0)
   )
   dest
 }
@@ -437,7 +468,10 @@ install_quarto_archive <- function(version, install_dir, sysname) {
 #' @return Character.
 #' @noRd
 quarto_download_base <- function(version) {
-  sprintf("https://github.com/quarto-dev/quarto-cli/releases/download/v%s/", version)
+  sprintf(
+    "https://github.com/quarto-dev/quarto-cli/releases/download/v%s/",
+    version
+  )
 }
 
 #' Clean up after an install, or just report what is left behind
@@ -452,20 +486,35 @@ quarto_download_base <- function(version) {
 #' @param in_use Character. Paths `QUARTO_PATH` points at.
 #' @return Invisibly, `NULL`.
 #' @noRd
-tidy_quarto_install_dir <- function(install_dir, managed, keep = NULL,
-                                    keep_file = NULL, in_use = character(0)) {
+tidy_quarto_install_dir <- function(
+  install_dir,
+  managed,
+  keep = NULL,
+  keep_file = NULL,
+  in_use = character(0)
+) {
   if (managed) {
     remove_old_quarto_installs(
-      install_dir, keep = keep, keep_file = keep_file, in_use = in_use
+      install_dir,
+      keep = keep,
+      keep_file = keep_file,
+      in_use = in_use
     )
     return(invisible(NULL))
   }
   older <- remove_old_quarto_installs(
-    install_dir, keep = keep, keep_file = keep_file, in_use = in_use, dry_run = TRUE
+    install_dir,
+    keep = keep,
+    keep_file = keep_file,
+    in_use = in_use,
+    dry_run = TRUE
   )
   if (length(older) > 0) {
     message(
-      "Older Quarto copies were left in ", install_dir, ": ", toString(older),
+      "Older Quarto copies were left in ",
+      install_dir,
+      ": ",
+      toString(older),
       ". onepagr only removes copies from its own folder; delete these yourself ",
       "if you no longer need them."
     )
@@ -500,7 +549,9 @@ latest_quarto_version <- function(url = quarto_latest_release_url) {
   on.exit(unlink(reply), add = TRUE)
   failed <- function(why) {
     stop(
-      "Could not look up the newest Quarto release (", why, "). Check your ",
+      "Could not look up the newest Quarto release (",
+      why,
+      "). Check your ",
       "internet connection, or name the version to install, as in ",
       "install_quarto(version = \"<x.y.z>\"). Releases are listed at ",
       "https://github.com/quarto-dev/quarto-cli/releases.",
@@ -512,7 +563,11 @@ latest_quarto_version <- function(url = quarto_latest_release_url) {
     error = function(e) failed(conditionMessage(e))
   )
   tag <- tryCatch(jsonlite::fromJSON(reply)$tag_name, error = function(e) NULL)
-  version <- sub("^v", "", if (is.character(tag) && length(tag) == 1) tag else "")
+  version <- sub(
+    "^v",
+    "",
+    if (is.character(tag) && length(tag) == 1) tag else ""
+  )
   if (!grepl("^[0-9]+([.][0-9]+)+$", version)) {
     failed("the reply had no release version in it")
   }
@@ -529,18 +584,26 @@ latest_quarto_version <- function(url = quarto_latest_release_url) {
 #' @return Invisibly, `version`.
 #' @noRd
 check_quarto_version_string <- function(version) {
-  plain <- is.character(version) && length(version) == 1 &&
+  plain <- is.character(version) &&
+    length(version) == 1 &&
     grepl("^[0-9]+([.][0-9]+)+$", version)
   if (!plain) {
     stop(
       "`version` must be \"latest\" or a Quarto version such as \"",
-      min_quarto_version, "\", not ", deparse(version), ".",
+      min_quarto_version,
+      "\", not ",
+      deparse(version),
+      ".",
       call. = FALSE
     )
   }
   if (package_version(version) < package_version(min_quarto_version)) {
     warning(
-      "Quarto ", version, " is older than ", min_quarto_version, ", the first ",
+      "Quarto ",
+      version,
+      " is older than ",
+      min_quarto_version,
+      ", the first ",
       "release that bundles the Typst onepagr needs. check_quarto() will say ",
       "whether it is new enough.",
       call. = FALSE
@@ -561,15 +624,19 @@ check_quarto_version_string <- function(version) {
 #' @param ask Function taking the question, returning `TRUE`, `FALSE` or `NA`.
 #' @return `TRUE` to go ahead, `FALSE` to stop.
 #' @noRd
-confirm_quarto_download <- function(version, install_dir,
-                                    is_interactive = interactive(),
-                                    ask = utils::askYesNo) {
+confirm_quarto_download <- function(
+  version,
+  install_dir,
+  is_interactive = interactive(),
+  ask = utils::askYesNo
+) {
   if (!is_interactive) {
     return(TRUE)
   }
   isTRUE(ask(sprintf(
     "Download Quarto %s (a large file, roughly 100 to 250 MB) and install it into %s?",
-    version, install_dir
+    version,
+    install_dir
   )))
 }
 
@@ -603,7 +670,9 @@ renviron_files_to_read <- function() {
 #' @noRd
 quarto_paths_in_use <- function(renviron_files = renviron_files_to_read()) {
   found <- Sys.getenv("QUARTO_PATH", unset = "")
-  for (file in renviron_files[!is.na(renviron_files) & nzchar(renviron_files)]) {
+  for (file in renviron_files[
+    !is.na(renviron_files) & nzchar(renviron_files)
+  ]) {
     if (!file.exists(file)) {
       next
     }
@@ -643,36 +712,49 @@ path_is_inside <- function(path, folder) {
 #' @param dry_run Logical. Report what would be removed, remove nothing.
 #' @return Invisibly, the names removed (or, for a dry run, that would be).
 #' @noRd
-remove_old_quarto_installs <- function(install_dir, keep = NULL, keep_file = NULL,
-                                       in_use = quarto_paths_in_use(),
-                                       dry_run = FALSE) {
+remove_old_quarto_installs <- function(
+  install_dir,
+  keep = NULL,
+  keep_file = NULL,
+  in_use = quarto_paths_in_use(),
+  dry_run = FALSE
+) {
   if (!dir.exists(install_dir)) {
     return(invisible(character(0)))
   }
   version <- "[0-9]+([.][0-9]+)*"
   dirs <- list.dirs(install_dir, recursive = FALSE, full.names = TRUE)
-  dirs <- dirs[grepl(paste0("^quarto-", version, "$"), basename(dirs)) &
-                 !basename(dirs) %in% keep]
+  dirs <- dirs[
+    grepl(paste0("^quarto-", version, "$"), basename(dirs)) &
+      !basename(dirs) %in% keep
+  ]
   files <- list.files(install_dir, full.names = TRUE)
   installer <- paste0(
-    "^quarto-", version,
+    "^quarto-",
+    version,
     "-(win[.]msi|macos[.]tar[.]gz|linux-(amd64|arm64)[.]tar[.]gz)$"
   )
   files <- files[
-    grepl(installer, basename(files)) & !dir.exists(files) &
+    grepl(installer, basename(files)) &
+      !dir.exists(files) &
       !basename(files) %in% keep_file
   ]
   # Never follow a link out of the install directory.
   dirs <- dirs[!nzchar(Sys.readlink(dirs))]
   files <- files[!nzchar(Sys.readlink(files))]
 
-  protected <- dirs[vapply(dirs, function(d) {
-    any(vapply(in_use, path_is_inside, logical(1), folder = d))
-  }, logical(1))]
+  protected <- dirs[vapply(
+    dirs,
+    function(d) {
+      any(vapply(in_use, path_is_inside, logical(1), folder = d))
+    },
+    logical(1)
+  )]
   dirs <- setdiff(dirs, protected)
   if (length(protected) > 0) {
     message(
-      "Kept ", toString(basename(protected)),
+      "Kept ",
+      toString(basename(protected)),
       ": QUARTO_PATH still points into it. Delete it yourself once you no ",
       "longer use it."
     )
@@ -682,7 +764,8 @@ remove_old_quarto_installs <- function(install_dir, keep = NULL, keep_file = NUL
   if (!dry_run && length(targets) > 0) {
     unlink(targets, recursive = TRUE)
     message(
-      "Removed older Quarto copies: ", toString(basename(targets))
+      "Removed older Quarto copies: ",
+      toString(basename(targets))
     )
   }
   invisible(basename(targets))
@@ -698,13 +781,17 @@ remove_old_quarto_installs <- function(install_dir, keep = NULL, keep_file = NUL
 #' @noRd
 find_quarto_binary <- function(exdir) {
   found <- list.files(
-    exdir, pattern = "^quarto$", recursive = TRUE, full.names = TRUE
+    exdir,
+    pattern = "^quarto$",
+    recursive = TRUE,
+    full.names = TRUE
   )
   found <- found[basename(dirname(found)) == "bin"]
   if (length(found) == 0) {
     stop(
       "Could not find bin/quarto in the extracted Quarto archive (",
-      exdir, ").",
+      exdir,
+      ").",
       call. = FALSE
     )
   }
@@ -751,7 +838,9 @@ find_quarto_binary <- function(exdir) {
 #' }
 #' @export
 set_quarto_path <- function(
-  path, persist = NA, renviron_path = path.expand("~/.Renviron")
+  path,
+  persist = NA,
+  renviron_path = path.expand("~/.Renviron")
 ) {
   if (!file.exists(path)) {
     stop("path does not exist: ", path, call. = FALSE)
@@ -764,9 +853,10 @@ set_quarto_path <- function(
   message("QUARTO_PATH set to ", path, " for this session.")
 
   should_persist <- if (is.na(persist)) {
-    interactive() && isTRUE(utils::askYesNo(
-      "Persist this to ~/.Renviron so future R sessions use it too?"
-    ))
+    interactive() &&
+      isTRUE(utils::askYesNo(
+        "Persist this to ~/.Renviron so future R sessions use it too?"
+      ))
   } else {
     isTRUE(persist)
   }
@@ -774,7 +864,8 @@ set_quarto_path <- function(
   if (should_persist) {
     update_renviron_line("QUARTO_PATH", path, renviron_path)
     message(
-      "Saved to ", renviron_path,
+      "Saved to ",
+      renviron_path,
       ". Future R sessions will use this automatically."
     )
   }
@@ -843,7 +934,9 @@ quarto_bin_or_stop <- function() {
   # command name that is on the PATH is fine.
   if (!file.exists(quarto_bin) && !nzchar(Sys.which(quarto_bin))) {
     stop(
-      "QUARTO_PATH points at ", quarto_bin, ", which does not exist. Point it ",
+      "QUARTO_PATH points at ",
+      quarto_bin,
+      ", which does not exist. Point it ",
       "at a current Quarto with onepagr::set_quarto_path(), or run ",
       "onepagr::install_quarto().",
       call. = FALSE

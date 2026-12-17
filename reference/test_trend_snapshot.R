@@ -8,15 +8,20 @@ library(readr)
 source("sample_data.R")
 
 path_template <- file.path("typst", "template_trend_snapshot.typ")
-path_typ_out  <- file.path("typst", "trend_TEST.typ")
-path_pdf_out  <- file.path("typst", "trend_TEST.pdf")
+path_typ_out <- file.path("typst", "trend_TEST.typ")
+path_pdf_out <- file.path("typst", "trend_TEST.pdf")
 
 template <- read_file(path_template)
 output <- whisker.render(template, sample_data)
 write_file(output, path_typ_out)
 cat("Wrote:", path_typ_out, "\n")
 
-result <- system2("quarto", args = c("typst", "compile", shQuote(path_typ_out), shQuote(path_pdf_out)), stdout = TRUE, stderr = TRUE)
+result <- system2(
+  "quarto",
+  args = c("typst", "compile", shQuote(path_typ_out), shQuote(path_pdf_out)),
+  stdout = TRUE,
+  stderr = TRUE
+)
 cat(result, sep = "\n")
 
 if (file.exists(path_pdf_out)) {

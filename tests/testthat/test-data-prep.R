@@ -12,7 +12,9 @@ test_that("errors name a built-in template, not template.typ", {
 test_that("errors for a file that is not a built-in keep the file name", {
   path <- write_typ("#text[{{{needed}}}]")
   expect_error(
-    validate_template_data(path, list()), basename(path), fixed = TRUE
+    validate_template_data(path, list()),
+    basename(path),
+    fixed = TRUE
   )
 })
 
@@ -54,7 +56,8 @@ test_that("strings, NA and NULL pass through; factors and dates become text", {
   expect_identical(out$b, NA)
   expect_identical(out$d, "lvl")
   expect_identical(
-    coerce_data_values(list(when = as.Date("2026-10-21")))$when, "2026-10-21"
+    coerce_data_values(list(when = as.Date("2026-10-21")))$when,
+    "2026-10-21"
   )
 })
 
@@ -88,7 +91,8 @@ test_that("a bar width token must be a plain number from 0 to 100", {
   spec <- template_spec(write_width_template())
   for (bad in c("140", "-1", "64,6", "65%", "", "abc", "1e2")) {
     expect_error(
-      check_template_data(spec, list(pct_x_width = bad)), "pct_x_width",
+      check_template_data(spec, list(pct_x_width = bad)),
+      "pct_x_width",
       info = bad
     )
   }
@@ -101,7 +105,10 @@ test_that("a width token used inside a string is not a bar width", {
   path <- tempfile(fileext = ".typ")
   writeLines("#image(\"a.png\", width: \"{{{logo_width}}}\")", path)
   on.exit(unlink(path))
-  expect_true(check_template_data(template_spec(path), list(logo_width = "32pt")))
+  expect_true(check_template_data(
+    template_spec(path),
+    list(logo_width = "32pt")
+  ))
 })
 
 test_that("the shipped example data passes the width rule", {
@@ -118,15 +125,33 @@ test_that("bar-pct clamps a bar width to the track", {
   eval_typst <- function(expr) {
     out <- system2(
       quarto::quarto_path(),
-      c("typst", "eval", shQuote(expr), "--format", "json", "--root", shQuote(dest)),
-      stdout = TRUE, stderr = TRUE
+      c(
+        "typst",
+        "eval",
+        shQuote(expr),
+        "--format",
+        "json",
+        "--root",
+        shQuote(dest)
+      ),
+      stdout = TRUE,
+      stderr = TRUE
     )
     jsonlite::fromJSON(paste(out, collapse = ""))
   }
   # Typst can hand back a whole number as an integer or a double, so compare by value.
-  expect_equal(eval_typst("{import \"/components.typ\": bar-pct; bar-pct(140)}"), 100)  # nolint: expect_identical_linter
-  expect_equal(eval_typst("{import \"/components.typ\": bar-pct; bar-pct(-5)}"), 0)  # nolint: expect_identical_linter
-  expect_equal(eval_typst("{import \"/components.typ\": bar-pct; bar-pct(64.6)}"), 64.6)
+  expect_equal(
+    eval_typst("{import \"/components.typ\": bar-pct; bar-pct(140)}"),
+    100
+  ) # nolint: expect_identical_linter
+  expect_equal(
+    eval_typst("{import \"/components.typ\": bar-pct; bar-pct(-5)}"),
+    0
+  ) # nolint: expect_identical_linter
+  expect_equal(
+    eval_typst("{import \"/components.typ\": bar-pct; bar-pct(64.6)}"),
+    64.6
+  )
 })
 
 test_that("a doc_lang that is not a language code stops in R", {

@@ -13,10 +13,12 @@ test_that("typst_escape_string escapes backslashes, quotes and newlines", {
 
 test_that("typst_escape makes plain text safe in a content token", {
   expect_identical(
-    typst_escape("cost: $5 #1 @x [a]"), "cost: \\$5 \\#1 \\@x \\[a\\]"
+    typst_escape("cost: $5 #1 @x [a]"),
+    "cost: \\$5 \\#1 \\@x \\[a\\]"
   )
   expect_identical(
-    typst_escape("a*b_c`d<e>f~g\\h"), "a\\*b\\_c\\`d\\<e\\>f\\~g\\\\h"
+    typst_escape("a*b_c`d<e>f~g\\h"),
+    "a\\*b\\_c\\`d\\<e\\>f\\~g\\\\h"
   )
   expect_identical(typst_escape(c("a", NA)), c("a", NA))
 })
@@ -38,19 +40,32 @@ test_that("plain text with // renders in full once escaped", {
   on.exit(unlink(out), add = TRUE)
   compile_typst(
     path,
-    list(note = typst_escape("Rates rose 5% // provisional, see https://x.org")),
+    list(
+      note = typst_escape("Rates rose 5% // provisional, see https://x.org")
+    ),
     out
   )
   text <- gsub("\\s+", " ", paste(pdftools::pdf_text(out), collapse = " "))
-  expect_match(text, "Rates rose 5% // provisional, see https://x.org END-A",
-               fixed = TRUE)
+  expect_match(
+    text,
+    "Rates rose 5% // provisional, see https://x.org END-A",
+    fixed = TRUE
+  )
 })
 
 test_that("a string-context token is escaped and a content token is not", {
   path <- write_typ(
-    c("#let f(a) = a", "#f(\"{{{s}}}\")", "[{{{c}}}]", "\"{{{both}}}\" {{{both}}}")
+    c(
+      "#let f(a) = a",
+      "#f(\"{{{s}}}\")",
+      "[{{{c}}}]",
+      "\"{{{both}}}\" {{{both}}}"
+    )
   )
-  out <- write_rendered_typ(path, list(s = "a\"b\\c", c = "*bold*", both = "q\"z"))
+  out <- write_rendered_typ(
+    path,
+    list(s = "a\"b\\c", c = "*bold*", both = "q\"z")
+  )
   rendered <- readLines(out, warn = FALSE)
   on.exit(unlink(out), add = TRUE)
   expect_identical(rendered[2], "#f(\"a\\\"b\\\\c\")")
@@ -59,27 +74,43 @@ test_that("a string-context token is escaped and a content token is not", {
 })
 
 test_that("an unbalanced bracket in a content token is reported in R", {
-  path <- write_typ(c("#set document(title: [T])", "#text[{{{narrative_text}}}]"))
+  path <- write_typ(c(
+    "#set document(title: [T])",
+    "#text[{{{narrative_text}}}]"
+  ))
   expect_error(
-    compile_typst(path, list(narrative_text = "Counts rose (see note 1]"),
-                  tempfile(fileext = ".pdf")),
+    compile_typst(
+      path,
+      list(narrative_text = "Counts rose (see note 1]"),
+      tempfile(fileext = ".pdf")
+    ),
     "narrative_text.*unbalanced|unbalanced.*narrative_text"
   )
 })
 
 test_that("balanced, escaped, and string-context brackets are accepted", {
   content <- write_typ("#text[{{{c}}}]")
-  expect_silent(check_bracket_balance(template_spec(content), list(c = "see [1]")))
+  expect_silent(check_bracket_balance(
+    template_spec(content),
+    list(c = "see [1]")
+  ))
   expect_silent(
-    check_bracket_balance(template_spec(content), list(c = "a literal \\] here"))
+    check_bracket_balance(
+      template_spec(content),
+      list(c = "a literal \\] here")
+    )
   )
   expect_silent(
     check_bracket_balance(
-      template_spec(content), list(c = "#link(\"x\")[a] and ( \"[\" )")
+      template_spec(content),
+      list(c = "#link(\"x\")[a] and ( \"[\" )")
     )
   )
   in_string <- write_typ(c("#let f(a) = a", "#f(\"{{{s}}}\")"))
-  expect_silent(check_bracket_balance(template_spec(in_string), list(s = "a]b")))
+  expect_silent(check_bracket_balance(
+    template_spec(in_string),
+    list(s = "a]b")
+  ))
 })
 
 test_that("a quote or backslash in header and alt text renders", {
@@ -126,8 +157,17 @@ test_that("escaped shorthands and line-start markers render literally", {
   skip_if_no_onepagr_typst()
   skip_if_not_installed("pdftools")
   cases <- c(
-    "2020--2021", "N/A --- pending", "Wait...", "Pos-?neg", "He said \"no\"",
-    "it's", "+1 vs -1", "- item", "= Heading", "+ step", "1. first",
+    "2020--2021",
+    "N/A --- pending",
+    "Wait...",
+    "Pos-?neg",
+    "He said \"no\"",
+    "it's",
+    "+1 vs -1",
+    "- item",
+    "= Heading",
+    "+ step",
+    "1. first",
     "see https://x.org/a_b"
   )
   lines <- "#set document(title: [T])"
@@ -135,7 +175,10 @@ test_that("escaped shorthands and line-start markers render literally", {
     lines <- c(lines, paste0("{{{t", k, "}}}"), "")
   }
   path <- write_typ(lines)
-  data <- stats::setNames(as.list(typst_escape(cases)), paste0("t", seq_along(cases)))
+  data <- stats::setNames(
+    as.list(typst_escape(cases)),
+    paste0("t", seq_along(cases))
+  )
   out <- tempfile(fileext = ".pdf")
   on.exit(unlink(out), add = TRUE)
   compile_typst(path, data, out)

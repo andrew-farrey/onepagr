@@ -43,9 +43,13 @@ test_that("template_spec classifies required, conditional and optional tokens", 
     )
   )
   tokens <- template_spec(path)$tokens
-  expect_identical(tokens$token, c("doc_title", "n_total", "heading_x", "blank"))
   expect_identical(
-    tokens$kind, c("required", "conditional", "optional", "optional")
+    tokens$token,
+    c("doc_title", "n_total", "heading_x", "blank")
+  )
+  expect_identical(
+    tokens$kind,
+    c("required", "conditional", "optional", "optional")
   )
   expect_identical(tokens$needed_by[tokens$token == "n_total"], "heading_x")
   expect_true(is.na(tokens$needed_by[tokens$token == "doc_title"]))
@@ -64,7 +68,10 @@ test_that("the built-in cohort_summary has default-only tokens as conditional", 
 
 test_that("template_spec records which occurrences sit inside a string", {
   path <- write_typ(
-    c("#let f(a) = a", "#f(\"{{{in_str}}}\") [{{{in_body}}}] \"x {{{org}}}\" {{{org}}}")
+    c(
+      "#let f(a) = a",
+      "#f(\"{{{in_str}}}\") [{{{in_body}}}] \"x {{{org}}}\" {{{org}}}"
+    )
   )
   occ <- template_spec(path)$occurrences
   expect_true(occ$in_string[occ$token == "in_str"])

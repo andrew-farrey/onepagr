@@ -9,7 +9,8 @@ test_that("example_data returns a working list for every built-in template", {
 
 test_that("example_data is shared between cohort_summary and trend_snapshot", {
   expect_identical(
-    example_data("cohort_summary"), example_data("trend_snapshot")
+    example_data("cohort_summary"),
+    example_data("trend_snapshot")
   )
 })
 
@@ -53,7 +54,8 @@ test_that("template_data with tokens = \"optional\" returns those at default", {
 
 test_that("template_data rejects an unrecognized tokens argument", {
   expect_error(
-    template_data("cohort_summary", "everything"), "should be one of"
+    template_data("cohort_summary", "everything"),
+    "should be one of"
   )
 })
 
@@ -68,7 +70,9 @@ test_that("template_data's optional defaults carry no leftover {{{ markup", {
   for (t in list_templates()) {
     data <- template_data(t)
     unresolved <- vapply(
-      data, function(v) grepl("{{{", v, fixed = TRUE), logical(1)
+      data,
+      function(v) grepl("{{{", v, fixed = TRUE),
+      logical(1)
     )
     bad <- toString(names(data)[unresolved])
     expect_false(any(unresolved), info = paste(t, ":", bad))
@@ -79,7 +83,8 @@ test_that("the five example maps ship with the package", {
   maps <- system.file("extdata", "maps", package = "onepagr")
   expect_true(nzchar(maps))
   expect_setequal(
-    list.files(maps, pattern = "[.]png$"), sprintf("map%d.png", 0:4)
+    list.files(maps, pattern = "[.]png$"),
+    sprintf("map%d.png", 0:4)
   )
 })
 
@@ -87,13 +92,17 @@ test_that("a user can render the county_choropleth example from the package", {
   skip_if_no_onepagr_typst()
   maps <- list.files(
     system.file("extdata", "maps", package = "onepagr"),
-    pattern = "^map[0-4][.]png$", full.names = TRUE
+    pattern = "^map[0-4][.]png$",
+    full.names = TRUE
   )
   out <- tempfile(fileext = ".pdf")
   on.exit(unlink(out), add = TRUE)
   render_onepager(
-    example_data("county_choropleth"), "county_choropleth",
-    output = out, keep_typst = FALSE, extra_assets = maps
+    example_data("county_choropleth"),
+    "county_choropleth",
+    output = out,
+    keep_typst = FALSE,
+    extra_assets = maps
   )
   expect_true(file.exists(out))
 })
@@ -109,10 +118,16 @@ test_that("template_data alone is enough to render every built-in template", {
   for (t in list_templates()) {
     out_pdf <- file.path(out_dir, paste0(t, ".pdf"))
     assets <- extra_assets_for[[t]]
-    if (is.null(assets)) assets <- character(0)
+    if (is.null(assets)) {
+      assets <- character(0)
+    }
     render_onepager(
-      template_data(t), template = t, theme = "default", output = out_pdf,
-      keep_typst = FALSE, extra_assets = assets
+      template_data(t),
+      template = t,
+      theme = "default",
+      output = out_pdf,
+      keep_typst = FALSE,
+      extra_assets = assets
     )
     expect_true(file.exists(out_pdf), info = t)
     expect_gt(file.info(out_pdf)$size, 5000, label = t)

@@ -19,7 +19,8 @@ test_that("export_template creates dest recursively if it doesn't exist", {
 
 test_that("export_template errors clearly for an unknown template", {
   expect_error(
-    export_template("does-not-exist", tempfile()), "not a built-in template"
+    export_template("does-not-exist", tempfile()),
+    "not a built-in template"
   )
 })
 
@@ -41,7 +42,11 @@ test_that("export_template refuses to overwrite an exported template", {
   export_template("cohort_summary", dest)
   cat("// MY EDIT\n", file = file.path(dest, "template.typ"), append = TRUE)
   expect_error(export_template("cohort_summary", dest), "overwrite = TRUE")
-  expect_true(any(grepl("MY EDIT", readLines(file.path(dest, "template.typ")), fixed = TRUE)))
+  expect_true(any(grepl(
+    "MY EDIT",
+    readLines(file.path(dest, "template.typ")),
+    fixed = TRUE
+  )))
 })
 
 test_that("export_template protects an edited theme even without template.typ", {
@@ -60,7 +65,11 @@ test_that("export_template(overwrite = TRUE) replaces an edited template", {
   export_template("cohort_summary", dest)
   cat("// MY EDIT\n", file = file.path(dest, "template.typ"), append = TRUE)
   export_template("cohort_summary", dest, overwrite = TRUE)
-  expect_false(any(grepl("MY EDIT", readLines(file.path(dest, "template.typ")), fixed = TRUE)))
+  expect_false(any(grepl(
+    "MY EDIT",
+    readLines(file.path(dest, "template.typ")),
+    fixed = TRUE
+  )))
 })
 
 test_that("export_template accepts a theme_path", {
@@ -69,7 +78,8 @@ test_that("export_template accepts a theme_path", {
   uk <- resolve_theme("uk")
   export_template("cohort_summary", dest, theme_path = uk)
   expect_identical(
-    unname(tools::md5sum(file.path(dest, "theme.typ"))), unname(tools::md5sum(uk))
+    unname(tools::md5sum(file.path(dest, "theme.typ"))),
+    unname(tools::md5sum(uk))
   )
 })
 

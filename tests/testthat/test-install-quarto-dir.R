@@ -22,7 +22,11 @@ fresh_dir <- function(entries = character(0)) {
 run_install <- function(..., sysname = "Linux", current = NULL) {
   old <- Sys.getenv("QUARTO_PATH", unset = NA)
   withr::defer(
-    if (is.na(old)) Sys.unsetenv("QUARTO_PATH") else Sys.setenv(QUARTO_PATH = old)
+    if (is.na(old)) {
+      Sys.unsetenv("QUARTO_PATH")
+    } else {
+      Sys.setenv(QUARTO_PATH = old)
+    }
   )
   testthat::local_mocked_bindings(
     Sys.info = function() c(sysname = sysname, machine = "x86_64"),
@@ -46,7 +50,11 @@ run_install <- function(..., sysname = "Linux", current = NULL) {
       invisible(0)
     },
     untar = function(tarfile, exdir) {
-      dir.create(file.path(exdir, "bin"), recursive = TRUE, showWarnings = FALSE)
+      dir.create(
+        file.path(exdir, "bin"),
+        recursive = TRUE,
+        showWarnings = FALSE
+      )
       file.create(file.path(exdir, "bin", "quarto"))
       invisible(0)
     },
@@ -63,7 +71,9 @@ run_install <- function(..., sysname = "Linux", current = NULL) {
     }
   )
   list(
-    result = result, downloaded = calls$downloaded, browsed = calls$browsed,
+    result = result,
+    downloaded = calls$downloaded,
+    browsed = calls$browsed,
     messages = paste(seen$messages, collapse = "\n"),
     quarto_path = Sys.getenv("QUARTO_PATH")
   )
@@ -83,7 +93,10 @@ test_that("dir installs into the folder given, not the managed one", {
   expect_identical(res$downloaded, "quarto-9.9.9-linux-amd64.tar.gz")
   expect_identical(
     res$quarto_path,
-    normalizePath(file.path(dir, "quarto-9.9.9", "bin", "quarto"), winslash = "/")
+    normalizePath(
+      file.path(dir, "quarto-9.9.9", "bin", "quarto"),
+      winslash = "/"
+    )
   )
 })
 
@@ -146,7 +159,11 @@ test_that("dir must be NULL or one folder path", {
 test_that("a tilde in dir is expanded", {
   expect_identical(
     resolve_quarto_install_dir("~/quarto-tools"),
-    normalizePath(path.expand("~/quarto-tools"), winslash = "/", mustWork = FALSE)
+    normalizePath(
+      path.expand("~/quarto-tools"),
+      winslash = "/",
+      mustWork = FALSE
+    )
   )
 })
 
@@ -167,7 +184,9 @@ test_that("on Windows dir is where the installer is saved, and nothing is delete
 test_that("nothing is downloaded when the Quarto in use is already as new", {
   dir <- fresh_dir()
   res <- run_install(
-    version = "9.9.9", dir = dir, current = quarto_at("9.9.9", "/opt/q/bin/quarto")
+    version = "9.9.9",
+    dir = dir,
+    current = quarto_at("9.9.9", "/opt/q/bin/quarto")
   )
   expect_null(res$result)
   expect_identical(res$downloaded, character(0))
@@ -179,7 +198,9 @@ test_that("nothing is downloaded when the Quarto in use is already as new", {
 
 test_that("a newer Quarto in use also stops the install", {
   res <- run_install(
-    version = "9.9.9", dir = fresh_dir(), current = quarto_at("10.0.0")
+    version = "9.9.9",
+    dir = fresh_dir(),
+    current = quarto_at("10.0.0")
   )
   expect_null(res$result)
   expect_identical(res$downloaded, character(0))
@@ -187,7 +208,9 @@ test_that("a newer Quarto in use also stops the install", {
 
 test_that("an older Quarto in use does not stop the install", {
   res <- run_install(
-    version = "9.9.9", dir = fresh_dir(), current = quarto_at("1.9.1")
+    version = "9.9.9",
+    dir = fresh_dir(),
+    current = quarto_at("1.9.1")
   )
   expect_identical(res$downloaded, "quarto-9.9.9-linux-amd64.tar.gz")
 })
@@ -195,7 +218,10 @@ test_that("an older Quarto in use does not stop the install", {
 test_that("force installs even when the Quarto in use is new enough", {
   dir <- fresh_dir()
   res <- run_install(
-    version = "9.9.9", dir = dir, force = TRUE, current = quarto_at("9.9.9")
+    version = "9.9.9",
+    dir = dir,
+    force = TRUE,
+    current = quarto_at("9.9.9")
   )
   expect_identical(res$downloaded, "quarto-9.9.9-linux-amd64.tar.gz")
   expect_true(file.exists(file.path(dir, "quarto-9.9.9", "bin", "quarto")))
